@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; font-src 'none'; img-src blob:; connect-src https://mainnet.base.org; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="EVERLINE CONTINUUM: an onchain record of completed claims and lineage. English-only offline layout preview; no wallet connection or transactions.">
+    <title>EVERLINE CONTINUUM — Begin a lineage</title>
+    <meta property="og:title" content="EVERLINE CONTINUUM — Begin a lineage">
+    <meta property="og:description" content="Begin a lineage. Onchain history, completed claims and descendants under fixed rules. Offline layout preview, not a live sale.">
+    <meta property="og:type" content="website">
+    <style>
+:root{--bg:#0B0B0C;--tx:#E8E8E6;--tx2:#CFCFCC;--mu:#8A8A86;--ln:#1F1F21;--ln2:#2E2E31;--ac:#D9A441;--card:#111113;--field:#0E0E10;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--mono:ui-monospace,Menlo,Consolas,monospace;--brand:Arial,Helvetica,sans-serif;
+--h:44px;--r:8px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--tx);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#4a4a48}
+a:hover{text-decoration-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.skip{position:absolute;left:16px;top:-100px;z-index:100;background:#0b0b0c;color:#e8e8e6;padding:12px 18px;border:2px solid #d9a441;border-radius:6px}
+.skip:focus{top:12px}
+
+/* Grid: one container for every block, header and footer included */
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.split{display:grid;gap:20px 64px}
+.split>*{min-width:0}
+.mono{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.muted{color:var(--mu)}
+.small{font-size:14px}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.94);border-bottom:1px solid var(--ln)}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:64px}
+/* Brand lockup follows the NFT: EVERLINE 48 / CONTINUUM 27 (ratio 0.5625), Arial 700 / 650 */
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;color:var(--tx);text-decoration:none;font-family:var(--brand);line-height:1}
+.logo b{font-size:20px;font-weight:700}
+.logo span{font-size:11.25px;font-weight:650;margin-top:2px}
+nav.anch{display:none;gap:24px}
+nav.anch a{color:var(--mu);text-decoration:none;font-size:14px}
+nav.anch a:hover{color:var(--tx)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* Controls: one height, one radius, one border for buttons, inputs and selects */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);font:500 14px/1 var(--sans);color:var(--tx);background:transparent;border:1px solid #3a3a3c;border-radius:var(--r);padding:0 16px;cursor:pointer;transition:border-color .2s,background .2s;white-space:nowrap;text-decoration:none}
+.btn:hover:not(:disabled){border-color:var(--tx)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{height:34px;padding:0 12px;font-size:12px}
+.btn.fill{background:var(--ac);border-color:var(--ac);color:#111;font-weight:700}
+.btn.fill:hover:not(:disabled){background:#e6b55a;border-color:#e6b55a}
+.btn.wide{width:100%}
+.net{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#555}
+.dot.on{background:#6cbf7a}.dot.off{background:#c25a4a}
+input.txt,select.sel{height:var(--h);background:var(--field);border:1px solid #3a3a3c;border-radius:var(--r);color:var(--tx);padding:0 14px;font:14px var(--mono);min-width:0;width:100%}
+input.txt:hover,select.sel:hover{border-color:#55555a}
+select.sel{appearance:none;-webkit-appearance:none;cursor:pointer;font-family:var(--sans);padding-right:40px;
+background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);
+background-position:calc(100% - 21px) 50%,calc(100% - 16px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select.sel option{background:#111113;color:var(--tx)}
+.field{display:grid;gap:8px;margin-top:20px}
+.field:first-child{margin-top:0}
+.field>label{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.ctl{display:flex;gap:8px;align-items:stretch}
+.ctl>input.txt{flex:1 1 auto}
+.ctl>.btn{flex:0 0 auto}
+.status{font-size:14px;color:var(--tx2);min-height:22px;margin-top:16px;overflow-wrap:anywhere}
+.status a{word-break:break-all}
+.err{color:#e08a7a}
+.ok{color:#8fcf9a}
+.panel{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:24px}
+.panel+.panel{margin-top:16px}
+.panel h3{margin-bottom:16px}
+
+/* Type */
+section{border-top:1px solid var(--ln);padding:80px 0}
+h1{font-size:44px;line-height:1.04;margin:16px 0 24px;font-weight:800;letter-spacing:-.025em}
+h2{font-size:32px;line-height:1.12;margin:0;font-weight:700;letter-spacing:-.015em}
+h2 .l2{display:block;color:var(--mu);font-weight:600;font-size:.78em;margin-top:6px}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px}
+p{margin:0 0 16px}
+.lead{font-size:19px;line-height:1.5;color:var(--tx)}
+.kicker{margin-bottom:16px}
+
+/* Preview note */
+.preview-note{background:#15130f;border-bottom:1px solid #4b3b23;color:#e0cda8;padding:12px 0;font-size:14px}
+.preview-note p{margin:0}
+
+/* Hero */
+.hero{border-top:0;padding:56px 0 88px}
+.hgrid{display:grid;gap:48px;align-items:center}
+.hgrid>*{min-width:0}
+.facts{display:grid;grid-template-columns:1fr;gap:12px;margin:32px 0;padding:20px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.facts>span{display:flex;flex-direction:column;gap:4px}
+.facts b{color:var(--tx);font-weight:500;font-size:14px;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+.render{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.render img,.render svg{width:100%;height:100%;display:block}
+.render img[hidden]{display:none}
+.result .render:has(img[hidden])::after{content:"Artwork appears here after View NFT";color:var(--mu);font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.cap{margin-top:12px}
+.ctas{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:0 0 24px}
+.ctas .btn{padding:0 28px}
+
+/* Lineage */
+.diagram{overflow-x:auto;border:1px solid var(--ln);border-radius:12px;background:var(--card);padding:24px;margin-top:40px}
+.diagram svg{display:block;min-width:700px;width:100%;height:auto}
+.cards{display:grid;gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:24px}
+.card p{margin:0;color:var(--mu)}
+.num{font-family:var(--mono);color:var(--ac);font-size:13px;margin-bottom:12px;display:block}
+.note{font-size:15px;color:var(--mu);margin-top:24px;max-width:860px}
+
+/* Lists, quotes, tables */
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:0 0 0 22px;position:relative;margin:0 0 14px}
+ul.clean li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:1px;background:var(--ac)}
+ul.clean.compact li{margin-bottom:8px}
+ul.clean.grid{display:grid;gap:4px 40px}
+blockquote{margin:40px 0 0;padding-left:20px;border-left:2px solid var(--ac);color:var(--tx2);font-style:italic}
+blockquote cite{display:block;margin-top:8px;font-style:normal;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}
+.big{font-family:var(--mono);font-size:24px;color:var(--tx);letter-spacing:.04em;margin:24px 0 0;padding:20px 24px;border:1px solid var(--ln);border-radius:12px;background:var(--card)}
+.tagline{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-weight:500;color:var(--mu);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.caption{caption-side:top;color:var(--mu);text-align:left;font-size:14px;padding-bottom:12px}
+.tblw{overflow-x:auto}
+.num-t td+td,.num-t th+th{text-align:right;font-family:var(--mono)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:16px;font:12px/1.7 var(--mono);max-width:100%;margin:0 0 12px}
+code{overflow-wrap:anywhere}
+
+/* Buy */
+.qty{display:flex;align-items:center;border:1px solid #3a3a3c;border-radius:var(--r);width:max-content;height:var(--h)}
+.qty button{background:none;border:0;color:var(--tx);width:44px;height:100%;font-size:20px;cursor:pointer}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
+.qty input{width:72px;height:100%;text-align:center;background:none;border:0;border-left:1px solid #3a3a3c;border-right:1px solid #3a3a3c;color:var(--tx);font:500 16px var(--mono);-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sum{display:flex;justify-content:space-between;gap:16px;padding:16px 0;margin:20px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.sum b{font-family:var(--mono);font-weight:500}
+.fine{font-size:13px;color:var(--mu);line-height:1.55}
+.addr{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+
+/* Token results */
+.tgrid{display:grid;gap:16px;margin-top:16px}
+.tcard{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px}
+.tcard .render{padding:0;border:0;background:#0d0d0f}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;font-size:14px;margin:0}
+.kv dt{color:var(--mu)}.kv dd{margin:0;color:var(--tx);overflow-wrap:anywhere}
+.result .render{margin-bottom:24px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#owner-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#owner-list:empty{display:none}
+#owner-list button{height:36px;font:500 13px/1 var(--mono);color:var(--tx);background:transparent;border:1px solid #3a3a3c;border-radius:var(--r);padding:0 12px;cursor:pointer}
+#owner-list button:hover{border-color:var(--ac)}
+
+/* FAQ / details */
+details{border-bottom:1px solid var(--ln)}
+details:first-of-type{border-top:1px solid var(--ln)}
+summary{cursor:pointer;padding:18px 32px 18px 0;font-weight:600;list-style:none;color:var(--tx);position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:18px;color:var(--mu)}
+details[open] summary::after{content:"–"}
+details p{color:var(--tx2)}
+.diag{margin-top:40px}
+
+/* Rules */
+.rules{font-size:14px;color:var(--mu);display:grid;gap:8px 40px}
+.rules>div>h3{font-size:14px;margin:0 0 8px;color:var(--tx)}
+.rules ul{padding-left:18px;margin:0 0 20px}
+.rules li{margin-bottom:6px}
+
+/* Manifesto */
+.manifesto{text-align:center}
+.manifesto .inner{max-width:820px;margin:0 auto}
+.manifesto .lead{font-size:22px}
+
+/* Footer */
+footer{border-top:1px solid var(--ln);padding:48px 0 80px;font-size:14px;color:var(--mu)}
+footer .fhead{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px}
+footer details{max-width:none}
+.hide,[hidden]{display:none!important}
+
+@media(max-width:559px){
+ .ctl{flex-wrap:wrap}.ctl>input.txt{flex-basis:100%}.ctl>.btn{flex:1 1 0}
+ .tools .btn.sm{font-size:11px;padding:0 8px}
+ section{padding:64px 0}.hero{padding-top:40px}.big{font-size:18px}
+ .panel{padding:20px}
+}
+@media(min-width:560px){.facts{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:768px){
+ .wrap{padding:0 32px}
+ h1{font-size:56px}h2{font-size:36px}body{font-size:17px}
+ .cards{grid-template-columns:repeat(3,1fr)}
+ .tgrid{grid-template-columns:repeat(2,1fr)}
+ ul.clean.grid{grid-template-columns:1fr 1fr}
+ ul.clean.compact{columns:2;column-gap:40px}
+ ul.clean.compact li{break-inside:avoid}
+ .rules{grid-template-columns:1fr 1fr}
+ .panel{padding:28px}
+}
+@media(min-width:960px){
+ .split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+ .split.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .split>.head{position:sticky;top:104px;align-self:start}
+ .hgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
+ nav.anch{display:flex}
+ section{padding:112px 0}
+}
+@media(min-width:1100px){h1{font-size:72px}body{font-size:18px}.tgrid{grid-template-columns:repeat(3,1fr)}}
+@media print{header.top{position:static}.tools{display:none}.split>.head{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    </style>
+
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="#top" aria-label="EVERLINE CONTINUUM"><b>EVERLINE</b><span>CONTINUUM</span></a>
+  <nav class="anch" aria-label="Sections">
+   <a href="#line" data-i18n="nLine">Lineage</a><a href="#buy" data-i18n="nBuy">Buy</a><a href="#claim" data-i18n="nClaim">Claim</a><a href="#view" data-i18n="nView">View</a><a href="#verify" data-i18n="nVerify">Verify</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="tools">
+   <button class="btn sm net" id="rpcBtn" type="button" disabled title="Base mainnet"><span class="dot" id="netDot"></span><span id="netName">Base</span></button>
+   <button class="btn sm" id="walletBtn" type="button" title="Connect a wallet to buy">Connect wallet</button>
+  </div>
+ </div>
+</header>
+<noscript><div class="wrap" style="padding-top:12px;padding-bottom:12px;color:#f0c8bf">JavaScript is disabled. Content remains readable; local input checks and the preview report will not run. Wallet access and transactions are not included.</div></noscript>
+
+<main id="top" tabindex="-1">
+<section class="hero">
+ <div class="wrap hgrid">
+  <div>
+   <div class="mono">EVERLINE · Base · fully onchain · Author unknown</div>
+   <h1 data-i18n="h1">Begin a lineage.</h1>
+   <p class="lead" data-i18n="heroSub">Proof-of-Patience. The only collection where progress cannot be bought — only outlived. One Genesis — a new descendant every year. Every descendant begins a lineage of its own.</p>
+   <div class="tagline">No presale · No premine · No royalties · No owner</div>
+   <div class="facts mono" aria-live="polite">
+    <span><span data-i18n="fMinted">Genesis minted</span> <b id="fMinted">Not queried</b></span>
+    <span><span id="lPrice" data-i18n="fPrice">Launch price</span> <b id="fPrice">0.004 ETH</b></span>
+    <span id="fWinWrap"><span id="lWin" data-i18n="fWin">Sale date</span> <b id="fWin">Jan 1, 2027, 00:00 UTC</b></span>
+   </div>
+   <div class="ctas">
+    <a class="btn fill" href="#buy" data-i18n="nBuy">Buy</a>
+    <a href="#line" data-i18n="howLink">How the lineage works</a>
+   </div>
+   <p class="muted small"><span data-i18n="trust">Code is law. The contract is open and verified: it has no owner, so what you read in it today will still be true years from now.</span> <a id="srcLink1" href="#verify" data-i18n="readCode">Verify the contract</a></p>
+  </div>
+  <div>
+   <div class="render" id="heroRender">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="heroArtTitle heroArtDesc">
+     <title id="heroArtTitle">EVERLINE CONTINUUM #1 — Level 0</title>
+     <desc id="heroArtDesc">Static Genesis illustration transcribed from the supplied GLASS / CROSSING renderer. No offspring. Not a live token read.</desc>
+     <rect width="1000" height="1000" fill="#0B1019"/>
+     <defs>
+      <linearGradient id="hero-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF7DF"/><stop offset=".34" stop-color="#EDC58E"/><stop offset=".72" stop-color="#916332"/><stop offset="1" stop-color="#EDC58E"/></linearGradient>
+      <linearGradient id="hero-face" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#EDC58E" stop-opacity=".42"/><stop offset="1" stop-color="#0B1019" stop-opacity=".72"/></linearGradient>
+     </defs>
+     <polygon points="165,262.68 322,167 735,214.84 828,318.8 780,617.8 276,650 165,545.12" fill="url(#hero-metal)" opacity="0.98"/>
+     <polygon points="245.4,296.904 364.72,224.1872 678.6,260.5456 749.28,339.5552 712.8,566.7952 329.76,591.2672 245.4,511.5584" fill="url(#hero-face)" opacity="0.96"/>
+     <polygon points="165,262.68 322,167 398.54,269.4604 309.05,323.998" fill="#FFF7DF" opacity="0.27"/>
+     <polygon points="735,214.84 828,318.8 686.96,355.9864 633.95,296.7292" fill="#916332" opacity="0.24"/>
+     <line x1="165" y1="262.68" x2="322" y2="167" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <line x1="322" y1="167" x2="735" y2="214.84" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <line x1="735" y1="214.84" x2="828" y2="318.8" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <line x1="828" y1="318.8" x2="780" y2="617.8" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <line x1="780" y1="617.8" x2="276" y2="650" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <line x1="276" y1="650" x2="165" y2="545.12" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <line x1="165" y1="545.12" x2="165" y2="262.68" stroke="#916332" stroke-width="1.2" stroke-opacity=".42" stroke-linecap="round"/>
+     <rect x="271" y="753" width="458" height="72" fill="url(#hero-metal)"/>
+     <rect x="271" y="753" width="458" height="2" fill="#FAF1DF" opacity=".8"/>
+     <text x="500" y="490.84" font-family="Arial,Helvetica,sans-serif" font-size="264" font-weight="750" text-anchor="middle" fill="#FAF1DF">0</text>
+     <text x="500" y="538.68" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="500" text-anchor="middle" fill="#FAF1DF">LEVEL</text>
+     <text x="52" y="66" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="700" text-anchor="start" fill="#FAF1DF">EVERLINE</text>
+     <text x="52" y="96" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="650" text-anchor="start" fill="#FAF1DF">CONTINUUM</text>
+     <text x="948" y="72" font-family="Arial,Helvetica,sans-serif" font-size="50" font-weight="650" text-anchor="end" fill="#FAF1DF">#1</text>
+     <text x="52" y="928" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="650" text-anchor="start" fill="#FAF1DF">GENESIS</text>
+    </svg>
+   </div>
+   <div class="mono cap" id="heroCap" data-i18n="heroCap">Genesis #1 · Level 0 · static renderer-based preview</div>
+  </div>
+ </div>
+</section>
+
+<section id="line">
+ <div class="wrap">
+  <div class="split">
+   <div class="head"><h2 data-i18n="lineH">How the lineage works</h2></div>
+   <div><p class="lead" data-i18n="lineNote">A descendant is a separate NFT with its parent, generation and birth date recorded onchain. It starts at Level 0 with its own cycle and can continue the lineage under the same rules. Missed cycles do not accumulate. For example, waiting 730 days still permits one claim, not two.</p></div>
+  </div>
+  <div class="diagram" tabindex="0" role="region" aria-label="Lineage diagram; scroll horizontally on small screens">
+   <svg viewBox="0 0 900 200" role="img" aria-label="Genesis, at least 365 days, successful owner claim, Level plus one and a descendant if limits allow">
+    <g font-family="monospace" font-size="13" letter-spacing="1.5">
+     <line x1="70" y1="80" x2="830" y2="80" stroke="#2f2f32" stroke-width="2"/>
+     <circle cx="70" cy="80" r="10" fill="#D9A441"/><text x="70" y="50" fill="#E8E8E6" text-anchor="middle">GENESIS</text>
+     <text x="260" y="70" fill="#8A8A86" text-anchor="middle">365 DAYS</text>
+     <rect x="420" y="66" width="80" height="28" rx="4" fill="none" stroke="#D9A441"/><text x="460" y="85" fill="#D9A441" text-anchor="middle">CLAIM</text>
+     <text x="680" y="70" fill="#E8E8E6" text-anchor="middle">LEVEL +1</text>
+     <circle cx="830" cy="80" r="10" fill="#D9A441"/>
+     <path d="M500 80 C560 80 560 150 620 150 L830 150" fill="none" stroke="#5a5a5c" stroke-width="2"/>
+     <circle cx="830" cy="150" r="7" fill="#E8E8E6"/><text x="700" y="175" fill="#8A8A86" text-anchor="middle">DESCENDANT · OWN CYCLE</text>
+    </g>
+   </svg>
+  </div>
+  <div class="cards">
+   <div class="card"><span class="num">01</span><h3 data-i18n="c1h">Buy</h3><p data-i18n="c1p">Mint a Genesis during the 360-day window while supply remains. Its cycle starts at mint.</p></div>
+   <div class="card"><span class="num">02</span><h3 data-i18n="c2h">Hold 365 days</h3><p data-i18n="c2p">Keep the NFT on the same address for at least 365 days. A transfer to another address restarts the cycle.</p></div>
+   <div class="card"><span class="num">03</span><h3>Claim</h3><p data-i18n="c3p">The owner submits a claim: Level +1 and, while limits allow, one descendant NFT minted to that owner. Network gas applies.</p></div>
+  </div>
+  <p class="note">A descendant is minted only while personal and global limits allow. Level is not capped at 10: successful claims can keep increasing it after offspring limits are reached.</p>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="pH">Progress cannot be bought</h2></div>
+  <div>
+   <p class="lead" data-i18n="pP">A whale can buy 10,000 Genesis tomorrow. But Level 5 does not exist before year five. Level 10 — not before year ten. For anyone. At any price.</p>
+   <p class="muted" data-i18n="pYear">Here, a year means a 365-day cycle.</p>
+   <blockquote><span data-i18n="qTheo">Time is the most valuable thing a man can spend.</span><cite data-i18n="qTheoA">Theophrastus</cite></blockquote>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="nH">What nobody else has</h2></div>
+  <div>
+   <ul class="clean grid lead">
+    <li data-i18n="n1">Level cannot be bought — only lived through.</li>
+    <li data-i18n="n2">Pedigree lives in the contract: parent, generation, birth date.</li>
+    <li data-i18n="n4">The image is rendered onchain — no servers, no IPFS.</li>
+    <li data-i18n="n5">Nobody controls it. Not even the author.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="wH">360 days. Then — never.</h2></div>
+  <div>
+   <p class="lead" data-i18n="wP">Genesis can be minted only during one 360-day window, while supply remains. When it closes, unsold Genesis can never be minted. Every future token will be a descendant.</p>
+   <div class="big" id="winTimer">Sale opens Jan 1, 2027, 00:00 UTC</div>
+   <p class="muted hide" id="winClosed"></p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="aH">Author unknown — by design</h2></div>
+  <div>
+   <p class="lead" data-i18n="aP">Nobody can:</p>
+   <ul class="clean compact">
+    <li data-i18n="a1">stop the contract</li><li data-i18n="a2">change the image or the rules</li><li data-i18n="a3">mint Genesis after the window</li><li data-i18n="a4">introduce a fee</li><li data-i18n="a5">mint to themselves</li><li data-i18n="a6">seize or burn your NFT</li>
+   </ul>
+   <div class="tagline" style="margin-top:32px">No presale. No premine. No royalties. No owner. No off switch.</div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head">
+   <h2 data-i18n="dH">A lineage can double every year</h2>
+   <p class="muted small" style="margin-top:20px" data-i18n="dNote">Only if every item is claimed on time and nothing is transferred. Up to 10 direct children per NFT; the shared cap is 1,000,000 tokens.</p>
+  </div>
+  <div>
+   <div class="tblw"><table class="num-t">
+    <caption class="caption">Illustrative first five cycles:</caption>
+    <thead><tr><th data-i18n="dYear">365-day cycles (year)</th><th>1 Genesis</th><th>5 Genesis</th></tr></thead>
+    <tbody><tr><td>0</td><td>1</td><td>5</td></tr><tr><td>1</td><td>2</td><td>10</td></tr><tr><td>2</td><td>4</td><td>20</td></tr><tr><td>3</td><td>8</td><td>40</td></tr><tr><td>4</td><td>16</td><td>80</td></tr><tr><td>5</td><td>32</td><td>160</td></tr></tbody>
+   </table></div>
+   <blockquote><span data-i18n="qBuf">Someone's sitting in the shade today because someone planted a tree a long time ago.</span><cite>Warren Buffett</cite></blockquote>
+   <p class="lead" style="margin-top:48px" data-i18n="dCap">A million is a ceiling, not an edition. Every lineage that isn't continued makes yours rarer.</p>
+   <p class="lead" data-i18n="dScar">We do not promise scarcity. We programmed it and deliberately gave up control over it.</p>
+   <blockquote><span>Lost coins only make everyone else's coins worth slightly more.</span><cite>Satoshi Nakamoto</cite></blockquote>
+  </div>
+ </div>
+</section>
+
+<section id="buy">
+ <div class="wrap split">
+  <div class="head">
+   <h2 data-i18n="bH">Buy Genesis</h2>
+   <p class="lead" style="margin-top:20px" data-i18n="whyNow">Genesis is minted for 360 days. Each next Genesis costs more. Earlier mints receive earlier token numbers.</p>
+   <blockquote><span data-i18n="qProv">The best time to plant a tree was twenty years ago. The second best time is now.</span><cite data-i18n="qProvA">Proverb</cite></blockquote>
+  </div>
+  <div class="panel">
+   <div class="status" id="buyPhase" aria-live="polite">Loading sale data…</div>
+   <div id="buyLive">
+   <div class="field" id="buyWalletWrap" hidden><label for="buyWallet">Wallet</label><select id="buyWallet" class="sel"></select></div>
+   <div class="field">
+    <label for="qty" data-i18n="qtyL">Quantity</label>
+    <div class="qty"><button id="qMinus" type="button" aria-label="Decrease quantity" disabled>−</button><input id="qty" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" autocomplete="off" aria-describedby="buyState"><button id="qPlus" type="button" aria-label="Increase quantity">+</button></div>
+   </div>
+   <div class="sum" aria-live="polite">
+    <div><span data-i18n="total">Total</span><br><b id="qTotal">Not quoted</b></div>
+    <div style="text-align:right"><span class="muted" data-i18n="avg">average per 1</span><br><span id="qAvg">Not quoted</span></div>
+   </div>
+   <button class="btn fill wide" id="buyConnect" type="button">Connect wallet</button>
+   <button class="btn wide" id="buySwitch" type="button" hidden>Switch wallet network</button>
+   <button class="btn fill wide" id="buyBtn" type="button" hidden disabled>Review purchase</button>
+   <div id="buyReview" hidden style="margin-top:16px">
+    <p class="status" id="revText"></p>
+    <label class="fine" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="buyAck" disabled> <span>I checked the quantity and the exact total. I understand the purchase cannot be undone and the network fee is extra.</span></label>
+    <button class="btn fill wide" id="buySend" type="button" disabled>Confirm in wallet</button>
+    <div class="fine" id="revTimer" aria-live="polite"></div>
+   </div>
+   <div class="status" id="buyState" aria-live="polite">Connect a wallet to review a purchase. Nothing is sent without your confirmation in the wallet.</div>
+   <div id="buyRecovery" hidden style="margin-top:16px;border-top:1px solid var(--ln);padding-top:16px">
+    <p class="status err" id="recText"></p>
+    <p><a id="recLink" href="#buy" target="_blank" rel="noopener noreferrer" hidden>Open transaction in explorer</a></p>
+    <button class="btn wide" id="recCheck" type="button" hidden>Check transaction — read only</button>
+    <div id="recScan" hidden>
+     <button class="btn wide" id="recScanBtn" type="button">Scan my account for this purchase — read only</button>
+     <label class="fine" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="recAck" disabled> <span>I checked my wallet's activity list for this purchase.</span></label>
+     <button class="btn wide" id="recUnlock" type="button" disabled>Unlock a new purchase</button>
+     <div class="fine" id="recScanText" aria-live="polite"></div>
+    </div>
+   </div>
+   <p class="fine" style="margin-top:16px" data-i18n="quoteNote">A quote reserves neither price nor supply. If the required total changes before execution, exact-payment checks revert the purchase; gas may still be spent. A timeout alone does not prove failure. Never resend an uncertain transaction before checking its outcome.</p>
+   <div class="fine" id="buyStatus">Quantity defaults to 1. The contract limit of 50 does not guarantee execution for every wallet or recipient. This browser keeps a purchase record so an unresolved purchase cannot be sent twice by accident.</div>
+   </div>
+   <div id="buyEnded" hidden>
+    <h3 id="endTitle">Genesis sale has ended</h3>
+    <p class="status" id="endText"></p>
+    <p class="ctas"><a class="btn" href="#claim">Claim</a> <a class="btn" href="#view">View NFTs</a></p>
+   </div>
+   <div class="status" id="buyResult" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="mH">The market is open</h2></div>
+  <div><p class="lead" data-i18n="mP">Compatible with ERC-721 marketplaces on Base. No royalties. No resale lock.</p></div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="iH">The site is an interface<span class="l2">The foundation is the blockchain</span></h2></div>
+  <div>
+   <p class="lead" data-i18n="iP">This page stores nothing. Every number comes from the contract. If the site disappears, the collection continues. View your NFT, claim or transfer through any supported explorer.</p>
+   <div class="ctas" style="margin-top:24px"><span class="addr" id="ctrAddr">0x10953082D9d79db8171724Bb69e467Dbf20c223C</span><a id="srcLink2" href="#verify">Verify the contract</a><a class="btn sm" href="https://repo.sourcify.dev/8453/0x10953082D9d79db8171724Bb69e467Dbf20c223C" target="_blank" rel="noopener noreferrer">Source &amp; ABI</a><button class="btn sm" id="abiBtn" type="button" disabled hidden>Download ABI</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="claim">
+ <div class="wrap split">
+  <div class="head">
+   <h2>Claim</h2>
+   <p class="muted" style="margin-top:20px" data-i18n="clP">The current owner can claim 365 days after the NFT was minted or last received. The earliest Genesis claims open on January 1, 2028, 00:00 UTC. The Claim screen will be added to this page before then; the contract accepts claims from any compatible interface or explorer. Use View to see your NFTs now.</p>
+  </div>
+  <div>
+   <div class="panel" hidden>
+    <button class="btn wide" id="clMine" type="button" disabled title="Not connected in this design review">My NFTs</button>
+    <div class="field">
+     <label for="clAddr">Owner address</label>
+     <div class="ctl"><input class="txt" id="clAddr" placeholder="0x… address" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="42" aria-describedby="clStatus"><button class="btn" id="clAddrBtn" type="button">Find NFTs</button></div>
+    </div>
+    <div class="field">
+     <label for="clId">Token ID</label>
+     <div class="ctl"><input class="txt" id="clId" placeholder="Token ID" inputmode="numeric" autocomplete="off" maxlength="78" aria-describedby="clStatus"><button class="btn" id="clIdBtn" type="button">Load token</button></div>
+    </div>
+    <div class="status" id="clStatus" aria-live="polite">Design review: these controls check input only; live ownership and readiness are not loaded.</div>
+   </div>
+   <div class="tgrid" id="clList"></div>
+   <div class="ctas" style="margin-top:24px"><button class="btn fill" id="claimBtn" type="button" disabled>Claim selected</button><span class="muted small">Select eligible tokens owned by the connected address.</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="view">
+ <div class="wrap">
+  <div class="split even">
+   <div>
+    <h2 data-i18n="vH">View an NFT</h2>
+    <p class="muted small" style="margin-top:20px">Read-only, Base mainnet. Nothing is fetched until you press a button. The selected source receives your IP address and the requested token or address. Sources never switch automatically; results depend on the selected RPC and are not a trustless proof. No wallet is needed for public RPC.</p>
+    <div class="panel">
+     <div class="field">
+      <label for="source">Read source</label>
+      <select id="source" class="sel"><option value="public">Public RPC — mainnet.base.org (no wallet)</option><option value="wallet">MetaMask — Base (read only)</option></select>
+     </div>
+     <div class="field">
+      <label for="token">Token ID</label>
+      <div class="ctl"><input class="txt" id="token" placeholder="Token ID" inputmode="numeric" autocomplete="off" maxlength="78" aria-describedby="message"><button class="btn fill" id="load" type="button">View NFT</button><button class="btn" id="connect" type="button" hidden>Read via MetaMask</button></div>
+     </div>
+     <div class="status" id="message" role="status" aria-live="polite">Press View NFT. No wallet is needed for public RPC.</div>
+    </div>
+    <div class="panel">
+     <h3 id="owner-heading">NFTs by owner address</h3>
+     <p class="muted small">Enter a non-zero 0x address; ENS is not supported. The selected RPC receives this address. Only a complete list, checked against the address balance, is shown. History is read in portions; if the search is incomplete, press Continue. Limits: 500 owned NFTs and 10,000 candidates per search. Addresses and results are not saved.</p>
+     <div class="field">
+      <label for="owner-address">Owner address</label>
+      <div class="ctl"><input class="txt" id="owner-address" placeholder="0x… address" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="42" aria-describedby="owner-message"><button class="btn" id="owner-search" type="button">Find NFTs</button></div>
+     </div>
+     <button class="btn wide" id="owner-continue" type="button" disabled hidden style="margin-top:8px">Continue same snapshot</button>
+     <div class="status" id="owner-message" role="status" aria-live="polite">Enter an address to start.</div>
+     <div id="owner-list"></div>
+    </div>
+   </div>
+   <div class="result">
+    <div class="render"><img id="art" alt="EVERLINE token artwork" hidden></div>
+    <h3 id="title" class="sr-only">Token</h3>
+    <dl class="kv" id="details"></dl>
+    <p class="status small" id="collection" hidden>Not loaded.</p>
+   </div>
+  </div>
+  <details class="diag"><summary>Diagnostic reports</summary>
+   <p class="mono">Contract: <code id="address"></code></p>
+   <pre id="report">Not loaded.</pre>
+   <pre id="owner-report">Not searched.</pre>
+  </details>
+ </div>
+</section>
+
+<section id="verify">
+ <div class="wrap split">
+  <div class="head">
+   <h2 data-i18n="vfH">Verify</h2>
+   <p class="muted" style="margin-top:20px">Source code of both contracts is published and matched byte-for-byte on Sourcify. Check the addresses below before you buy.</p>
+  </div>
+  <div class="tblw"><table id="vfTable"><tbody>
+   <tr><td data-i18n="vfC">Contract</td><td id="vfContract"><a class="addr" href="https://basescan.org/address/0x10953082D9d79db8171724Bb69e467Dbf20c223C" target="_blank" rel="noopener noreferrer">0x10953082D9d79db8171724Bb69e467Dbf20c223C</a></td></tr>
+   <tr><td>Renderer</td><td id="vfRenderer"><a class="addr" href="https://basescan.org/address/0xf87eCA9F0af124352b0B07E0a475fb13AE328A8B" target="_blank" rel="noopener noreferrer">0xf87eCA9F0af124352b0B07E0a475fb13AE328A8B</a></td></tr>
+   <tr><td data-i18n="vfCode">Verified code</td><td id="vfCode">Sourcify exact match — <a href="https://repo.sourcify.dev/8453/0x10953082D9d79db8171724Bb69e467Dbf20c223C" target="_blank" rel="noopener noreferrer">collection</a> · <a href="https://repo.sourcify.dev/8453/0xf87eCA9F0af124352b0B07E0a475fb13AE328A8B" target="_blank" rel="noopener noreferrer">renderer</a></td></tr>
+   <tr><td>Target chain ID</td><td class="addr">8453 (Base)</td></tr>
+   <tr><td data-i18n="vfStd">Standard</td><td>ERC-721</td></tr>
+   <tr><td data-i18n="vfRoy">Royalties</td><td data-i18n="none">none</td></tr>
+   <tr><td>Collection administrator</td><td>None by design; individual NFT owners exist</td></tr>
+   <tr><td>Proxy</td><td data-i18n="none">none</td></tr>
+   <tr><td>Pause</td><td data-i18n="none">none</td></tr>
+  </tbody></table></div>
+ </div>
+</section>
+
+<section class="manifesto">
+ <div class="wrap"><div class="inner">
+  <div class="mono" data-i18n="manE">Everything is someone else's; only time is ours. — Seneca</div>
+  <h2 style="margin:20px 0 32px" data-i18n="manH">Manifesto</h2>
+  <p class="lead" data-i18n="man1">Everything in this world can be bought faster. Except years.</p>
+  <p class="lead" data-i18n="man2">EVERLINE is a lineage that grows only with time. No one can speed it up, stop it or rewrite its history.</p>
+  <p class="lead" data-i18n="man3">Begin a line. Keep it. Let it outlive you.</p>
+  <div class="mono" style="color:var(--ac);margin-top:32px">No presale · No premine · No royalties · No owner</div>
+ </div></div>
+</section>
+
+<section id="faq">
+ <div class="wrap split">
+  <div class="head"><h2>FAQ</h2></div>
+  <div>
+  <details><summary data-i18n="f1q">What exactly do I get?</summary><p data-i18n="f1a">An ERC-721 token on Base with onchain state, JSON metadata and SVG artwork produced by an immutable renderer. Genesis starts at Level 0 with its first cycle beginning at mint.</p></details>
+  <details><summary data-i18n="f2q">Can I buy a higher level?</summary><p data-i18n="f2a">You may buy an existing high-Level token from another owner. You cannot pay the protocol to create a new level faster. Each increase requires at least 365 days from the current cycle's start and a successful owner claim. A transfer to another address resets the current cycle, not completed levels.</p></details>
+  <details><summary data-i18n="f3q">What happens when I transfer a token?</summary><p data-i18n="f3a">A transfer to a different address restarts the full 365-day cycle, even if the token was ready to claim. Completed levels, origin and offspring history remain. Self-transfers and approvals do not restart it. Transferring just after a claim minimises uncompleted waiting time, but the transfer still starts a new cycle.</p></details>
+  <details><summary data-i18n="f4q">How many descendants can one token have?</summary><p data-i18n="f4a">Up to 10 direct children, only while the shared 1,000,000-token cap allows. Claims can still raise Level after either limit, without a new child. Each descendant can have its own descendants under the same rules; 10 is not a limit on generation depth.</p></details>
+  <details><summary data-i18n="f5q">Who controls the contract?</summary><p data-i18n="f5a">Nobody. No owner, no proxy, no pause, no admin functions.</p></details>
+  <details><summary data-i18n="f6q">What if this website disappears?</summary><p data-i18n="f6a">Nothing changes. Claim and transfers work through any supported explorer using the contract address and ABI.</p></details>
+  <details><summary data-i18n="f7q">Are there royalties or fees?</summary><p data-i18n="f7a">No royalties. You pay only the Genesis price and network gas.</p></details>
+  <details><summary data-i18n="f8q">How is the price set?</summary><p data-i18n="f8a">By a fixed formula in the contract: each next Genesis is slightly more expensive. The price depends on how many Genesis have been minted, not on time.</p></details>
+  <details><summary data-i18n="f9q">Is this an investment?</summary><p data-i18n="f9a">No. It is a collectible. No income is promised.</p></details>
+  <details><summary>What if I miss a claim?</summary><p>Readiness does not expire just because you wait longer, provided the token stays on the same address. Missed cycles do not stack. For example, 730 days still permits only one claim. The next 365-day interval begins with the actual successful claim.</p></details>
+  <details><summary>Does Level stop at 10?</summary><p>No. The limit of 10 applies to direct children, not to Level. Level can keep increasing through successful claims after the offspring limits are reached.</p></details>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap split">
+  <div class="head"><h2 data-i18n="rH">Rules</h2></div>
+  <div class="rules">
+   <div><h3 data-i18n="r1h">Time and actions</h3>
+   <ul><li data-i18n="r1a">365 days = 31,536,000 seconds counted from cycleStartedAt, by block time.</li><li data-i18n="r1b">Only the owner can claim. Missed cycles do not accumulate.</li><li data-i18n="r1c">A transfer resets the cycle. Self-transfer and approvals do not. Completed history remains.</li></ul></div>
+   <div><h3 data-i18n="r2h">Descendants</h3>
+   <ul><li data-i18n="r2a">Up to 10 direct children per token, while the total cap allows. Then claim still raises Level, without a descendant.</li><li data-i18n="r2b">A descendant starts at Level 0 with its own cycle. Its parent and generation are recorded onchain.</li></ul></div>
+   <div><h3 data-i18n="r3h">Minting and payment</h3>
+   <ul><li data-i18n="r3a">Quote does not reserve the price. Underpayment and overpayment revert. A failed transaction may still consume gas.</li><li data-i18n="r3b">Batch prices sum individually rounded amounts. Batch operations are atomic.</li><li data-i18n="r3c">100,000 Genesis. 1,000,000 total NFTs. One 360-day Genesis window. No burn.</li><li data-i18n="r3d">The primary payment goes directly to the immutable recipient. No protocol claim or transfer fee.</li></ul></div>
+   <div><h3 data-i18n="r4h">Visual and risks</h3>
+   <ul><li data-i18n="r4a">The image is generated by the onchain renderer and depends on token state.</li><li data-i18n="r4b">Smart-contract, network and wallet risks remain. Keep your keys safe.</li></ul></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="fhead"><span class="logo" aria-label="EVERLINE CONTINUUM"><b>EVERLINE</b><span>CONTINUUM</span></span><span class="mono">Author unknown</span></div>
+  <details id="previewControls" hidden><summary>Preview controls — review only</summary>
+   <div class="field" style="max-width:360px"><label for="previewPhase">Sale stage</label>
+   <select id="previewPhase" class="sel"><option value="live">Live — from contract</option><option value="before">Before launch (simulated)</option><option value="open">Sales open (simulated)</option><option value="ended">Sale ended (simulated)</option><option value="soldout">Sold out (simulated)</option></select></div>
+   <p style="margin-top:16px">Simulated modes show example numbers for layout review and disable purchasing. "Live" reads the contract. Viewing and Claim stay on the page in every stage. This panel is not part of the release design.</p>
+   <p>Some requested marketing wording still requires factual sign-off before publication: exclusivity, buying existing levels or descendants, author minting, changing artwork, scarcity and the verified-contract claim.</p>
+  </details>
+  <details hidden><summary>Preview checks</summary><p>These checks run locally when JavaScript is enabled. They check document structure and simple inputs, not blockchain execution, artwork fidelity, provider behaviour or release security.</p><pre id="previewReport" aria-live="polite">DOM_AND_INPUT_CHECKS: NOT_RUN
+BROWSER_VISUAL_REVIEW: PENDING
+LIVE_READS / WALLET_QA / CONTRACT_TESTS: NOT_RUN
+RELEASE_STATUS: REVIEW_ONLY</pre></details>
+ </div>
+</footer>
+
+<script>
+"use strict";
+/* EVERLINE network configuration — the only place to switch networks (stage 18).
+   Mainnet values for later: chainId 8453, chainIdHex "0x2105", rpc "https://mainnet.base.org",
+   explorer "https://basescan.org", collection = deployed address, saleStartFallback 1798761600.
+   The CSP connect-src in <head> must equal rpc. */
+window.EVERLINE_CONFIG=Object.freeze({network:"Base",chainId:8453,chainIdHex:"0x2105",
+ rpc:"https://mainnet.base.org",collection:"0x10953082d9d79db8171724bb69e467dbf20c223c",
+ explorer:"https://basescan.org",saleStartFallback:1798761600});
+</script>
+<script>
+"use strict";
+/* Offline layout review only. No chain client or wallet integration is included. */
+(() => {
+ const $ = id => document.getElementById(id);
+ const required = ["qty","qMinus","qPlus","qTotal","qAvg","buyState","buyBtn","walletBtn","rpcBtn","clMine","clAddr","clAddrBtn","clId","clIdBtn","clStatus","previewReport","previewPhase","claimBtn","abiBtn","buyConnect","buySend","buyAck","buyReview","buyRecovery","buyEnded","buyPhase","lWin"];
+ const missing = required.filter(id => !$(id));
+ if (missing.length) {
+  const out = $("previewReport");
+  if (out) out.textContent = "DOM_CHECKS: FAIL\nMissing controls: " + missing.join(", ");
+  return;
+ }
+ const quantity = value => /^(?:[1-9]|[1-4][0-9]|50)$/.test(value);
+ const CFG = window.EVERLINE_CONFIG;
+ const tokenId = value => /^[1-9][0-9]{0,77}$/.test(value) && BigInt(value) < (1n << 256n);
+ const ownerAddress = value => /^0x[0-9a-fA-F]{40}$/.test(value) && !/^0x0{40}$/.test(value);
+ function lookup(inputId, buttonId, outputId, address) {
+  const input = $(inputId), button = $(buttonId), output = $(outputId);
+  const run = () => {
+   const value = input.value.trim();
+   const valid = address ? ownerAddress(value) : tokenId(value);
+   input.setAttribute("aria-invalid", String(!valid));
+   output.className = valid ? "status" : "status err";
+   output.textContent = valid ? "Valid input format only. Offline preview: no RPC request was made; ownership, existence and claim readiness have not been checked." : address ? "Enter a non-zero 0x address with 40 hexadecimal digits. ENS is not supported." : "Enter a positive decimal Token ID within uint256.";
+  };
+  button.addEventListener("click", run);
+  input.addEventListener("keydown", event => {
+   if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); run(); }
+  });
+  input.addEventListener("input", () => {
+   input.removeAttribute("aria-invalid");
+   output.className = "status";
+   output.textContent = "Input changed. This preview does not query the blockchain.";
+  });
+ }
+ lookup("clAddr", "clAddrBtn", "clStatus", true);
+ lookup("clId", "clIdBtn", "clStatus", false);
+ const ids = Array.from(document.querySelectorAll("[id]"), node => node.id);
+ const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+ const textClone = document.body.cloneNode(true);
+ textClone.querySelectorAll("script").forEach(node => node.remove());
+ const pageText = textClone.textContent;
+ const tests = [
+  ["English document", document.documentElement.lang === "en"],
+  ["No Cyrillic page copy", !Array.from(document.body.innerText).some(ch => ch.codePointAt(0) >= 1024 && ch.codePointAt(0) <= 1279)],
+  ["No language selector", !document.querySelector('[aria-label="Language"]')],
+  ["Unique element IDs", new Set(ids).size === ids.length],
+  ["No external assets", !document.querySelector('script[src],link,img[src],iframe,object,embed,source')],
+  ["Local navigation only (explorer link excepted)", Array.from(document.querySelectorAll("a[href]")).every(a => a.id === "recLink" || (a.getAttribute("href").startsWith("#") && document.getElementById(a.getAttribute("href").slice(1))))],
+  ["No footer links", !document.querySelector("footer a")],
+  ["Preview mode disclosed", !!document.querySelector(".preview-note") && document.querySelector(".preview-note").textContent.includes("NOT A LIVE SALE")],
+  ["Send disabled until a fresh review is ticked", $("buySend").disabled && $("buyReview").hidden && $("buyAck").disabled],
+  ["Claim and network controls still disabled", ["rpcBtn","clMine","claimBtn","abiBtn"].every(id => $(id).disabled)],
+  ["CSP connect-src equals CONFIG.rpc only", !!csp && csp.content.split(";").filter(d => d.trim().startsWith("connect-src")).map(d => d.trim()).join("|") === "connect-src " + CFG.rpc && /img-src blob:;/.test(csp.content)],
+  ["Viewer and owner search controls present", ["source","token","load","connect","message","art","title","details","collection","owner-address","owner-search","owner-continue","owner-message","owner-list","report","owner-report","address"].every(id => !!$(id) && $("view").contains($(id)))],
+  ["Viewer does not read on page open", $("report").textContent === "Not loaded." && $("owner-report").textContent === "Not searched." && $("art").hidden],
+  ["Quantity boundary validation", quantity("1") && quantity("50") && !quantity("0") && !quantity("51") && !quantity("1.5")],
+  ["Sale-stage blocks present", !!$("buyLive") && !!$("buyEnded") && !!$("endTitle") && !!$("winTimer")],
+  ["Post-sale sections retained", !!$("claim") && !!$("view") && !$("claim").hidden && !$("view").hidden],
+  ["Claim is disabled in review", $("claimBtn").disabled],
+  ["Level can continue beyond 10", document.body.textContent.includes("Level is not capped at 10")],
+  ["Static Genesis illustration", !!$("heroRender").querySelector('svg[viewBox="0 0 1000 1000"]')],
+  ["Token ID boundary validation", tokenId("1") && tokenId(((1n << 256n) - 1n).toString()) && !tokenId("0") && !tokenId((1n << 256n).toString())],
+  ["Accumulated copy edits applied", ["only outlived","still be true years from now","A whale can buy 10,000 Genesis tomorrow.","Progress cannot be bought","Here, a year means a 365-day cycle.","We do not promise scarcity.","A lineage can double every year"].every(t => pageText.includes(t)) && !pageText.includes("one and only generation")],
+  ["Author list compact without rules", !!document.querySelector("ul.clean.compact") && Array.from(document.querySelectorAll("ul.clean li")).every(li => getComputedStyle(li).borderBottomStyle === "none" && getComputedStyle(li).borderTopStyle === "none")],
+  ["Address format validation", ownerAddress("0x" + "1".repeat(40)) && !ownerAddress("0x" + "0".repeat(40))]
+ ];
+ const pass = tests.every(test => test[1]);
+ $("previewReport").textContent = [
+  "--- EVERLINE PREVIEW REPORT ---",
+  "DOM_AND_INPUT_CHECKS: " + (pass ? "PASS" : "FAIL"),
+  ...tests.map(([name, ok]) => (ok ? "PASS: " : "FAIL: ") + name),
+  "SCOPE: offline document structure and simple input validation only",
+  "BROWSER_VISUAL_REVIEW: PENDING_USER_REVIEW",
+  "VIEWER_AND_OWNER_SEARCH: FROM_safe-write-core-v1/index.html; OWNER_SEARCH_ADDS_PINNED_OWNEROF_FOR_SUPPLY<=250; READ_ONLY_BASE_SEPOLIA",
+  "PREVIOUS_39_BROWSER_TESTS: RAN_ON_OLDER_VIEWER_PAGE_NOT_THIS_FILE",
+  "WALLET_QA / CONTRACT_TESTS: NOT_RUN",
+  "TRANSACTION_CODE: GENESIS_BUY_INCLUDED (buy-core.js; Node tests in backups/everline-site-buy-integration-20261231)",
+  "NFT_ARTWORK: STATIC_TRANSCRIPTION_OF_SUPPLIED_RENDERER; NOT_COMPILED_OR_CHAIN_FETCHED",
+  "ORIGINAL_COPY: RESTORED_WHERE_AVAILABLE; SOME_PASSAGES_RECONSTRUCTED_FOR_REVIEW",
+  "ACCUMULATED_COPY_EDITS_20261102: APPLIED; ORIGINAL_WHALE_TEXT: NOT_AVAILABLE_NOT_RECONSTRUCTED",
+  "RELEASE_COPY_FACTUAL_SIGNOFF: PENDING",
+  "QUOTE_ATTRIBUTIONS: NOT_INDEPENDENTLY_VERIFIED",
+  "HOSTING_PRIVACY_AND_RESPONSE_HEADERS: NOT_TESTED",
+  "PUBLICATION / DEPLOYMENT / TRANSACTIONS: NOT_PERFORMED",
+  "RELEASE_STATUS: REVIEW_ONLY; NOT_MAINNET_READY",
+  "--- END PREVIEW REPORT ---"
+ ].join("\n");
+})();
+</script>
+<!-- EVERLINE_BUY_BEGIN -->
+<script>
+/* EVERLINE buy bundle: browser-journal-v1 (sha in SHA256SUMS there) + buy-core.js */
+var BJ=(function(){
+// EVERLINE browser journal: same load/reserve/append contract as safe-journal.js,
+// stored in the user's browser (IndexedDB), no server. One OPEN operation per
+// namespace (chain:contract:account); closed operations are kept as history.
+// Atomic check-and-set relies on IndexedDB readwrite transactions, which are
+// serialized across tabs of the same origin for the same object store.
+const ck=(ok,why)=>{if(!ok)throw new Error(why)};
+const copy=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+const HISTORY_LIMIT=200,EVENT_LIMIT=500;
+const ADDR=/^0x[0-9a-f]{40}$/;
+
+function namespaceFor(chainId,contract,account){
+ ck(/^[1-9][0-9]{0,15}$/.test(String(chainId)),'NAMESPACE_CHAIN');
+ contract=String(contract).toLowerCase();account=String(account).toLowerCase();
+ ck(ADDR.test(contract)&&ADDR.test(account),'NAMESPACE_ADDRESS');
+ return `everline-op:${chainId}:${contract}:${account}`;
+}
+const empty=namespace=>({version:1,namespace,open:null,history:[]});
+function valid(doc,namespace){
+ ck(doc&&doc.version===1&&doc.namespace===namespace&&Array.isArray(doc.history)&&
+  (doc.open===null||(doc.open&&doc.open.intent&&Array.isArray(doc.open.events)&&
+   Number.isSafeInteger(doc.open.reservedAt))),'INVALID_BROWSER_JOURNAL');
+ return doc;
+}
+
+// store.transact(key, mutate) must run mutate(current) and write its result
+// atomically; mutate throwing must abort without writing. Returns written doc.
+function createBrowserJournal(store,namespace,now=()=>Date.now()){
+ ck(typeof namespace==='string'&&namespace.startsWith('everline-op:'),'NAMESPACE');
+ const tx=fn=>store.transact(namespace,cur=>fn(valid(cur??empty(namespace),namespace)));
+ const read=async()=>valid((await store.get(namespace))??empty(namespace),namespace);
+ return Object.freeze({
+  namespace,
+  async load(){const d=await read();return d.open?copy({intent:d.open.intent,events:d.open.events}):null},
+  async reserve(record){
+   ck(record&&typeof record.id==='string'&&record.intent,'RESERVE_RECORD');
+   const at=now();ck(Number.isSafeInteger(at),'CLOCK');
+   await tx(d=>{
+    ck(d.open===null,'JOURNAL_RESERVATION_EXISTS');
+    ck(!d.history.some(h=>h.intent.id===record.id),'JOURNAL_ID_REUSED');
+    d.open={intent:copy(record),events:[],reservedAt:at};return d;
+   });
+   return true;
+  },
+  async append(event){
+   ck(event&&typeof event.type==='string','APPEND_EVENT');
+   await tx(d=>{
+    ck(d.open!==null,'JOURNAL_NO_OPEN_OPERATION');
+    ck(d.open.events.length<EVENT_LIMIT,'JOURNAL_EVENT_LIMIT');
+    d.open.events.push(copy(event));return d;
+   });
+   return true;
+  },
+  async openRecord(){const d=await read();return copy(d.open)},
+  // decision must come from decideRelease() on the same open record;
+  // expected guards against a concurrent append/reserve in another tab.
+  async release(decision,expected){
+   ck(decision&&decision.release===true&&typeof decision.reason==='string','RELEASE_DECISION');
+   ck(expected&&typeof expected.id==='string'&&Number.isSafeInteger(expected.eventCount),'RELEASE_EXPECTED');
+   const at=now();
+   await tx(d=>{
+    ck(d.open!==null,'JOURNAL_NO_OPEN_OPERATION');
+    ck(d.open.intent.id===expected.id&&d.open.events.length===expected.eventCount,'JOURNAL_CHANGED_RECHECK');
+    d.history.push({...d.open,closedAt:at,release:copy(decision)});
+    if(d.history.length>HISTORY_LIMIT)d.history.splice(0,d.history.length-HISTORY_LIMIT);
+    d.open=null;return d;
+   });
+   return true;
+  },
+  async history(){return copy((await read()).history)}
+ });
+}
+
+// In-memory store with identical semantics, for tests and as an explicit
+// "no persistent storage" mode (the UI must then refuse to send).
+function createMemoryStore(){
+ const m=new Map();
+ return {kind:'memory',
+  async get(k){return copy(m.get(k))},
+  async transact(k,mutate){const next=mutate(copy(m.get(k)));m.set(k,copy(next));return copy(next)}};
+}
+
+function openIndexedDBStore(idb=globalThis.indexedDB,name='everline-journal'){
+ if(!(idb&&typeof idb.open==='function'))return Promise.reject(new Error('INDEXEDDB_UNAVAILABLE'));
+ return new Promise((resolve,reject)=>{
+  const req=idb.open(name,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('journals');
+  req.onerror=()=>reject(new Error('INDEXEDDB_OPEN_FAILED'));
+  req.onblocked=()=>reject(new Error('INDEXEDDB_BLOCKED'));
+  req.onsuccess=()=>{
+   const db=req.result;
+   db.onversionchange=()=>db.close();
+   const run=(mode,body)=>new Promise((ok,fail)=>{
+    let t;
+    try{t=db.transaction('journals',mode,{durability:'strict'})}
+    catch(e){return fail(new Error('INDEXEDDB_TRANSACTION_FAILED'))}
+    let out,err=null;
+    t.oncomplete=()=>err?fail(err):ok(out);
+    t.onabort=()=>fail(err||new Error('INDEXEDDB_ABORTED'));
+    t.onerror=()=>{};
+    body(t.objectStore('journals'),v=>{out=v},e=>{err=e;try{t.abort()}catch{}});
+   });
+   resolve({kind:'indexeddb',
+    get:k=>run('readonly',(s,set)=>{const g=s.get(k);g.onsuccess=()=>set(copy(g.result))}),
+    transact:(k,mutate)=>run('readwrite',(s,set,abort)=>{
+     const g=s.get(k);
+     g.onsuccess=()=>{
+      let next;
+      try{next=mutate(copy(g.result))}catch(e){return abort(e)}
+      s.put(copy(next),k);set(copy(next));
+     };
+    })});
+  };
+ });
+}
+
+// Ask the browser not to evict site data. Result is reported, never assumed.
+async function requestPersistence(nav=globalThis.navigator){
+ try{
+  if(!nav?.storage?.persist)return 'UNSUPPORTED';
+  if(await nav.storage.persisted?.())return 'PERSISTED';
+  return (await nav.storage.persist())?'PERSISTED':'NOT_PERSISTED';
+ }catch{return 'UNKNOWN'}
+}
+
+return Object.freeze({namespaceFor,createBrowserJournal,createMemoryStore,openIndexedDBStore,requestPersistence});
+})();
+var RP=(function(){
+// Pure decision: may the OPEN operation be closed so a new one can be prepared?
+// Agreed rules (2026-11-02):
+//  - hash known and receipt mined (success with matched events, or reverted) -> release at once;
+//  - wallet explicitly rejected (code 4001) or provider never called -> release at once;
+//  - otherwise (no hash / pending / unproven) -> account scan from the block after the
+//    reserved snapshot; found operation -> release after acknowledgement;
+//    nothing found -> release only after 10 min (chain time) + acknowledgement.
+// Never sends, never retries.
+const MANUAL_WAIT_MS=600000;
+const MINED=new Set(['MINED_OPERATION_EVENTS_MATCHED_NOT_FINAL','FINALIZED_OPERATION_EVENTS_MATCHED',
+ 'MINED_REVERTED_NOT_FINAL','FINALIZED_REVERTED']);
+const HASH=/^0x[0-9a-f]{64}$/;
+const no=(why,extra={})=>Object.freeze({release:false,why,...extra});
+const yes=(reason,extra={})=>Object.freeze({release:true,reason,...extra});
+
+function decideRelease(open,{scan=null,acknowledged=false,now=Date.now()}={}){
+ if(!open)return no('NO_OPEN_OPERATION');
+ const ev=open.events,intent=open.intent?.intent;
+ if(!intent||!Array.isArray(ev)||!Number.isSafeInteger(open.reservedAt))return no('INVALID_OPEN_RECORD');
+ const hashes=[...new Set(ev.filter(e=>e.type==='HASH').map(e=>String(e.hash).toLowerCase()))];
+ if(hashes.length>1||!hashes.every(h=>HASH.test(h)))return no('CONFLICTING_HASHES_MANUAL_REVIEW');
+ const h=hashes[0]||null;
+ if(h){
+  const obs=ev.filter(e=>e.type==='RECEIPT_OBSERVATION'&&String(e.hash).toLowerCase()===h&&
+   e.result&&String(e.result.hash).toLowerCase()===h);
+  const mined=obs.find(e=>MINED.has(e.result.state));
+  if(mined)return yes(mined.result.state.includes('REVERTED')?'MINED_REVERTED':'OPERATION_MINED',
+   {hash:h,state:mined.result.state});
+ }else{
+  if(ev.some(e=>e.type==='USER_REJECTED_NO_RETRY'))return yes('REJECTED_IN_WALLET');
+  if(ev.some(e=>e.type==='PRE_DISPATCH_STOP_NO_RETRY'))return yes('WALLET_NOT_CALLED');
+ }
+ // Manual path.
+ const wait=open.reservedAt+MANUAL_WAIT_MS;
+ const base={hash:h,waitUntil:wait};
+ if(!scan)return no(h?'HASH_PENDING_CHECK_RECEIPT_OR_SCAN':'SUBMISSION_UNKNOWN_SCAN_REQUIRED',base);
+ const s=intent.snapshot,from=String(intent.input?.from||'').toLowerCase();
+ let need;
+ try{need=BigInt(s.blockNumber)+1n}catch{return no('INVALID_SNAPSHOT',base)}
+ if(scan.complete!==true||scan.account!==from||
+    String(scan.contract).toLowerCase()!==String(s.contract).toLowerCase()||
+    String(scan.chainId)!==String(s.chainId)||
+    BigInt(scan.fromBlock)>need||BigInt(scan.toBlock)<need)return no('SCAN_DOES_NOT_COVER_OPERATION',base);
+ if(!acknowledged)return no('WALLET_ACTIVITY_ACK_REQUIRED',{...base,found:scan.matches.length});
+ if(scan.matches.length>0)return yes('FOUND_ON_CHAIN',{hash:h,matches:scan.matches});
+ if(now<wait||Number(scan.headTimestamp)*1000<wait)return no('WAIT_REQUIRED',base);
+ return yes('NOT_FOUND_AFTER_WAIT_ACKNOWLEDGED',{hash:h,scannedTo:scan.toBlock});
+}
+
+return Object.freeze({MANUAL_WAIT_MS,decideRelease});
+})();
+var AS=(function(){
+// Read-only scan for GenesisPurchased(buyer=account) and Claimed(claimant=account)
+// in [fromBlock, latest], chunked, with a canonical re-check of the head block.
+// No fallback endpoints, no retries.
+const TOPICS=Object.freeze({
+ GenesisPurchased:'0xbc22d9faee039d8a55552b8f429b36dd0b86b809771212213fe6aa336ab0f8cc',
+ Claimed:'0x9cdcf2f7714cca3508c7f0110b04a90a80a3a8dd0e35de99689db74d28c5383e'});
+const ck=(ok,why)=>{if(!ok)throw new Error(why)};
+const qty=v=>{ck(typeof v==='string'&&/^0x(0|[1-9a-f][0-9a-f]*)$/.test(v),'QUANTITY');return BigInt(v)};
+const H32=/^0x[0-9a-f]{64}$/,ADDR=/^0x[0-9a-f]{40}$/;
+const hx=n=>'0x'+n.toString(16);
+
+async function scanAccountOperations(request,{chainId,contract,account,fromBlock,chunk=2000n,maxBlocks=200000n}){
+ contract=String(contract).toLowerCase();account=String(account).toLowerCase();
+ ck(ADDR.test(contract)&&ADDR.test(account),'SCAN_ADDRESS');
+ fromBlock=BigInt(fromBlock);chunk=BigInt(chunk);ck(fromBlock>=0n&&chunk>0n,'SCAN_RANGE');
+ ck(qty(await request('eth_chainId',[]))===BigInt(chainId),'WRONG_CHAIN');
+ const head=await request('eth_getBlockByNumber',['latest',false]);
+ ck(head&&H32.test(String(head.hash).toLowerCase()),'HEAD_BLOCK');
+ const to=qty(head.number),headHash=head.hash.toLowerCase();
+ ck(to>=fromBlock,'SCAN_FROM_IN_FUTURE');
+ ck(to-fromBlock<maxBlocks,'SCAN_RANGE_TOO_LARGE');
+ const accTopic='0x'+account.slice(2).padStart(64,'0');
+ const matches=[];
+ for(let a=fromBlock;a<=to;a+=chunk){
+  const b=a+chunk-1n<to?a+chunk-1n:to;
+  const logs=await request('eth_getLogs',[{address:contract,fromBlock:hx(a),toBlock:hx(b),
+   topics:[[TOPICS.GenesisPurchased,TOPICS.Claimed],accTopic]}]);
+  ck(Array.isArray(logs),'LOGS');
+  for(const l of logs){
+   ck(l&&l.removed!==true&&String(l.address).toLowerCase()===contract&&Array.isArray(l.topics)&&
+    String(l.topics[1]).toLowerCase()===accTopic&&H32.test(String(l.transactionHash).toLowerCase())&&
+    H32.test(String(l.blockHash).toLowerCase()),'LOG_CONTEXT');
+   const n=qty(l.blockNumber);ck(n>=a&&n<=b,'LOG_OUT_OF_RANGE');
+   const t0=String(l.topics[0]).toLowerCase();
+   const event=t0===TOPICS.GenesisPurchased?'GenesisPurchased':t0===TOPICS.Claimed?'Claimed':null;
+   ck(event,'LOG_TOPIC');
+   matches.push({event,txHash:l.transactionHash.toLowerCase(),blockNumber:n.toString(),
+    blockHash:l.blockHash.toLowerCase(),tokenTopic:String(l.topics[2]||'').toLowerCase()});
+  }
+ }
+ const again=await request('eth_getBlockByNumber',[hx(to),false]);
+ ck(again&&qty(again.number)===to&&String(again.hash).toLowerCase()===headHash,'HEAD_REORG_DURING_SCAN');
+ ck(qty(await request('eth_chainId',[]))===BigInt(chainId),'WRONG_CHAIN');
+ return Object.freeze({complete:true,chainId:String(chainId),contract,account,
+  fromBlock:fromBlock.toString(),toBlock:to.toString(),toBlockHash:headHash,
+  headTimestamp:qty(head.timestamp).toString(),matches,
+  scope:'SELECTED_RPC_LATEST_HEAD_NOT_FINALIZED; pending transactions are not visible'});
+}
+
+return Object.freeze({TOPICS,scanAccountOperations});
+})();
+// EVERLINE public site — Genesis purchase core (no DOM). 2026-12-31.
+// Inlined into index.html by build-buy.py together with browser-journal-v1.
+// Depends on globals provided by the build wrapper: BJ (browser-journal.js),
+// RP (release-policy.js), AS (account-scan.js).
+// Rules kept from safe-write-core-v1: fresh pinned snapshot, local price check,
+// explicit confirmation, intent reserved BEFORE the wallet is called, sticky
+// fence, late hash accepted, no automatic retry or resend.
+"use strict";
+var EverlineBuy=(function(){
+const ck=(ok,why)=>{if(!ok)throw new Error(why)};
+const H32=/^0x[0-9a-fA-F]{64}$/,ADDR=/^0x[0-9a-fA-F]{40}$/;
+const ZERO='0x'+'0'.repeat(40);
+const SEL=Object.freeze({buyGenesis:'0x123aa50a',quoteGenesis:'0x655a8b71',
+ saleStart:'0xab0bcc41',saleEnd:'0xc10b9358',genesisMinted:'0x153de143',
+ totalMinted:'0xa2309ff8',startPrice:'0xf1a9af89',GENESIS_CAP:'0x5efd5b16',
+ MAX_TOTAL:'0xcd60fe35',BATCH_LIMIT:'0x9559c0bd',SALE_DURATION:'0x6d79207c'});
+const TOPIC=Object.freeze({
+ GenesisPurchased:'0xbc22d9faee039d8a55552b8f429b36dd0b86b809771212213fe6aa336ab0f8cc',
+ Transfer:'0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
+ Claimed:'0x9cdcf2f7714cca3508c7f0110b04a90a80a3a8dd0e35de99689db74d28c5383e'});
+const DURATION=31104000n,GENESIS_CAP=100000n,MAX_TOTAL=1000000n,BATCH=50n;
+
+const qty=v=>{ck(typeof v==='string'&&/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(v)&&v.length<=66,'RPC_QUANTITY');return BigInt(v)};
+const uintWord=v=>{ck(typeof v==='string'&&/^0x[0-9a-fA-F]{64}$/.test(v),'RPC_UINT_WORD');return BigInt(v)};
+const word=n=>BigInt(n).toString(16).padStart(64,'0');
+const hx=n=>'0x'+BigInt(n).toString(16);
+const lower=v=>String(v).toLowerCase();
+
+function checkConfig(c){
+ ck(c&&Number.isSafeInteger(c.chainId)&&c.chainId>0&&c.chainIdHex===hx(c.chainId),'CONFIG_CHAIN');
+ ck(typeof c.rpc==='string'&&/^https:\/\/[a-z0-9.-]+\/?$/.test(c.rpc),'CONFIG_RPC');
+ ck(c.collection===''||(ADDR.test(c.collection)&&c.collection===lower(c.collection)),'CONFIG_COLLECTION');
+ ck(c.saleStartFallback===null||Number.isSafeInteger(c.saleStartFallback),'CONFIG_SALE_START');
+ return c;
+}
+
+// Formula B, integer division per token (same as ops.js / GenesisPrice.sol).
+function priceFormula(startPrice,minted,q){
+ let cost=0n;
+ for(let i=0n;i<BigInt(q);i++){
+  const n=BigInt(minted)+i;
+  cost+=n<1000n?startPrice*(2000n+3n*n)/2000n:
+   n<10000n?startPrice*(22500n+n-1000n)/9000n:
+   startPrice*(630000n+5n*(n-10000n))/180000n;
+ }
+ return cost;
+}
+function phase(s,nowSec){
+ const now=BigInt(nowSec);
+ if(s.genesisMinted>=GENESIS_CAP)return 'soldout';
+ if(now<s.saleStart)return 'before';
+ if(now>=s.saleEnd)return 'ended';
+ return 'open';
+}
+function countdown(sec){
+ sec=Math.max(0,Math.floor(Number(sec)));
+ const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;
+ const p=n=>String(n).padStart(2,'0');
+ return (d?d+'d ':'')+p(h)+':'+p(m)+':'+p(s);
+}
+function formatEth(wei){
+ wei=BigInt(wei);const i=wei/10n**18n,f=(wei%10n**18n).toString().padStart(18,'0').replace(/0+$/,'');
+ return i.toString()+(f?'.'+f:'')+' ETH';
+}
+function utc(sec){return new Date(Number(sec)*1000).toISOString().replace('T',' ').replace(/\.\d{3}Z$/,' UTC')}
+function quantityInput(v){
+ ck(typeof v==='string'&&/^(?:[1-9]|[1-4][0-9]|50)$/.test(v.trim()),'QUANTITY_1_TO_50');
+ return BigInt(v.trim());
+}
+
+// Pinned snapshot: one latest block, then every call on {blockHash, requireCanonical}.
+async function pinned(request,config){
+ ck(qty(await request('eth_chainId',[]))===BigInt(config.chainId),'WRONG_CHAIN');
+ const b=await request('eth_getBlockByNumber',['latest',false]);
+ ck(b&&H32.test(b.hash),'BLOCK');
+ const block={hash:lower(b.hash),number:qty(b.number),timestamp:qty(b.timestamp)};
+ const ref={blockHash:block.hash,requireCanonical:true};
+ const call=async data=>uintWord(await request('eth_call',[{to:config.collection,data},ref]));
+ return {block,ref,call};
+}
+async function readSaleStatus(request,config){
+ checkConfig(config);ck(config.collection!=='','COLLECTION_NOT_CONFIGURED');
+ const {block,call}=await pinned(request,config);
+ const s={saleStart:await call(SEL.saleStart),saleEnd:await call(SEL.saleEnd),
+  genesisMinted:await call(SEL.genesisMinted),totalMinted:await call(SEL.totalMinted),
+  startPrice:await call(SEL.startPrice),genesisCap:await call(SEL.GENESIS_CAP)};
+ ck(s.saleEnd===s.saleStart+DURATION&&s.genesisCap===GENESIS_CAP&&
+  s.genesisMinted<=GENESIS_CAP&&s.totalMinted>=s.genesisMinted&&s.totalMinted<=MAX_TOTAL&&
+  s.startPrice>0n,'CONTRACT_RULES');
+ s.nextPrice=s.genesisMinted<GENESIS_CAP?priceFormula(s.startPrice,s.genesisMinted,1n):null;
+ if(s.nextPrice!==null)ck(await call(SEL.quoteGenesis+word(1))===s.nextPrice,'QUOTE_MISMATCH');
+ s.block=block;s.phase=phase(s,block.timestamp);
+ return Object.freeze(s);
+}
+
+// Fresh preparation for one purchase. Returns a review that cannot send by itself.
+async function prepareBuy(request,config,{account,quantity,now,ttlMs}){
+ checkConfig(config);ck(config.collection!=='','COLLECTION_NOT_CONFIGURED');
+ ck(ADDR.test(account)&&lower(account)!==ZERO,'ACCOUNT');account=lower(account);
+ const q=quantityInput(String(quantity));
+ const {block,ref,call}=await pinned(request,config);
+ const code=await request('eth_getCode',[config.collection,ref]);
+ ck(typeof code==='string'&&code.length>2,'NO_CONTRACT_CODE');
+ const s={saleStart:await call(SEL.saleStart),saleEnd:await call(SEL.saleEnd),
+  genesisMinted:await call(SEL.genesisMinted),totalMinted:await call(SEL.totalMinted),
+  startPrice:await call(SEL.startPrice),cap:await call(SEL.GENESIS_CAP),
+  maxTotal:await call(SEL.MAX_TOTAL),batch:await call(SEL.BATCH_LIMIT),
+  duration:await call(SEL.SALE_DURATION),quote:await call(SEL.quoteGenesis+word(q))};
+ ck(s.cap===GENESIS_CAP&&s.maxTotal===MAX_TOTAL&&s.batch===BATCH&&s.duration===DURATION&&
+  s.saleEnd===s.saleStart+DURATION,'CONTRACT_RULES');
+ ck(block.timestamp>=s.saleStart,'SALE_NOT_STARTED');
+ ck(block.timestamp<s.saleEnd,'SALE_ENDED');
+ ck(q<=GENESIS_CAP-s.genesisMinted&&q<=MAX_TOTAL-s.totalMinted,'NOT_ENOUGH_SUPPLY');
+ ck(s.quote===priceFormula(s.startPrice,s.genesisMinted,q),'QUOTE_MISMATCH');
+ const data=SEL.buyGenesis+word(q);
+ const id='buy-'+config.chainId+'-'+block.number+'-'+now+'-'+Math.random().toString(16).slice(2,10);
+ return Object.freeze({id,createdAt:now,expiresAt:now+ttlMs,
+  snapshot:Object.freeze({chainId:String(config.chainId),contract:config.collection,
+   blockNumber:block.number.toString(),blockHash:block.hash,timestamp:block.timestamp.toString()}),
+  input:Object.freeze({from:account,quantity:q.toString(),value:s.quote.toString(),
+   genesisMinted:s.genesisMinted.toString(),totalMinted:s.totalMinted.toString(),data}),
+  request:Object.freeze({from:account,to:config.collection,value:hx(s.quote),data})});
+}
+
+// Event proof for buyGenesis(q): exactly one GenesisPurchased(buyer=account, q, value)
+// and q mint Transfers (0 -> account) of firstTokenId..+q-1 before it; forwarded
+// transfers of those IDs inside the same tx are allowed and reported.
+function decodeAddr(w){ck(/^0x0{24}[0-9a-fA-F]{40}$/.test(w),'EVENT_ADDRESS');return '0x'+w.slice(-40).toLowerCase()}
+function matchBuyEvents(receipt,review,config){
+ ck(receipt&&receipt.status==='0x1'&&Array.isArray(receipt.logs),'SUCCESSFUL_RECEIPT_REQUIRED');
+ const account=review.input.from,q=BigInt(review.input.quantity),value=BigInt(review.input.value);
+ const base=BigInt(review.input.totalMinted);
+ const own=receipt.logs.filter(l=>lower(l.address)===config.collection);
+ const buys=[],transfers=[];let last=-1n;
+ for(const l of own){
+  ck(Array.isArray(l.topics)&&l.topics.every(t=>H32.test(t))&&typeof l.data==='string','LOG_FORMAT');
+  ck(l.removed!==true,'LOG_REMOVED');
+  const i=qty(l.logIndex);ck(i>last,'LOG_ORDER');last=i;
+  const t0=lower(l.topics[0]);
+  if(t0===TOPIC.GenesisPurchased){
+   ck(l.topics.length===3&&/^0x[0-9a-fA-F]{128}$/.test(l.data),'BUY_EVENT_FORMAT');
+   buys.push({index:i,buyer:decodeAddr(l.topics[1]),first:BigInt(l.topics[2]),
+    quantity:BigInt('0x'+l.data.slice(2,66)),total:BigInt('0x'+l.data.slice(66,130))});
+  }else if(t0===TOPIC.Transfer){
+   ck(l.topics.length===4&&l.data==='0x','TRANSFER_FORMAT');
+   transfers.push({index:i,from:decodeAddr(l.topics[1]),to:decodeAddr(l.topics[2]),id:BigInt(l.topics[3])});
+  }else ck(t0!==TOPIC.Claimed,'UNEXPECTED_CLAIM_EVENT');
+ }
+ ck(buys.length===1,'BUY_EVENT_COUNT');
+ const b=buys[0];
+ ck(b.buyer===account&&b.quantity===q&&b.total===value,'BUY_EVENT_FIELDS');
+ ck(b.first>base&&b.first+q-1n<=MAX_TOTAL,'MINT_ID_RANGE');
+ const holders=new Map();
+ for(const t of transfers){
+  ck(t.id>=b.first&&t.id<b.first+q,'UNRELATED_COLLECTION_TRANSFER');
+  if(t.from===ZERO){
+   ck(!holders.has(t.id)&&t.to===account&&t.index<b.index,'MINT_TRANSFER_FIELDS_OR_ORDER');
+   holders.set(t.id,t.to);
+  }else{
+   ck(holders.get(t.id)===t.from&&t.to!==ZERO,'FORWARDED_TRANSFER_SEQUENCE');
+   holders.set(t.id,t.to);
+  }
+ }
+ ck(holders.size===Number(q),'MISSING_MINT_TRANSFER');
+ const tokens=[];for(let k=0n;k<q;k++)tokens.push({tokenId:(b.first+k).toString(),ownerAtTransactionEnd:holders.get(b.first+k)});
+ return {firstTokenId:b.first.toString(),quantity:q.toString(),totalPriceWei:b.total.toString(),tokens,
+  ownershipScope:'END_OF_THIS_TRANSACTION_ONLY'};
+}
+async function readOutcome(request,config,hash,review){
+ ck(H32.test(hash),'TRANSACTION_HASH');hash=lower(hash);
+ const chain=async()=>ck(qty(await request('eth_chainId',[]))===BigInt(config.chainId),'WRONG_CHAIN');
+ await chain();
+ const r=await request('eth_getTransactionReceipt',[hash]);
+ if(r===null||r===undefined)return {state:'RECEIPT_PENDING',hash};
+ ck(lower(r.transactionHash)===hash&&H32.test(r.blockHash)&&(r.status==='0x0'||r.status==='0x1'),'RECEIPT_FORMAT');
+ const anchor=await request('eth_getBlockByNumber',[r.blockNumber,false]);
+ ck(anchor&&lower(anchor.hash)===lower(r.blockHash),'RECEIPT_REORG');
+ const fin=await request('eth_getBlockByNumber',['finalized',false]);
+ ck(fin&&H32.test(fin.hash),'FINALIZED_BLOCK');
+ const finalized=qty(fin.number)>=qty(r.blockNumber);
+ await chain();
+ const base={hash,blockNumber:qty(r.blockNumber).toString(),blockHash:lower(r.blockHash),finalized};
+ if(r.status==='0x0')return {...base,state:finalized?'FINALIZED_REVERTED':'MINED_REVERTED_NOT_FINAL'};
+ try{
+  const proof=matchBuyEvents(r,review,config);
+  return {...base,...proof,state:finalized?'FINALIZED_OPERATION_EVENTS_MATCHED':'MINED_OPERATION_EVENTS_MATCHED_NOT_FINAL'};
+ }catch(e){
+  return {...base,state:'OPERATION_EVIDENCE_STOP',error:String(e.message||e)};
+ }
+}
+
+// Send controller. journal: createBrowserJournal(store, namespace). walletRequest: provider.request.
+function createSender({config,journal,walletRequest,now=()=>Date.now(),slowMs=120000,onSlow=()=>{},onLateHash=()=>{}}){
+ let fence=false;
+ const rejected=e=>e&&(e.code===4001||e.code==='ACTION_REJECTED');
+ async function send(review,{confirmed}){
+  ck(!fence,'SEND_ALREADY_STARTED_ON_THIS_PAGE');
+  ck(confirmed===true,'EXPLICIT_CONFIRMATION_REQUIRED');
+  ck(review&&review.request&&review.input,'REVIEW');
+  ck(now()<review.expiresAt,'REVIEW_EXPIRED');
+  ck((await journal.load())===null,'PREVIOUS_OPERATION_OPEN');
+  fence=true;
+  // Reservation must be stored before the wallet is called; failure = no send.
+  await journal.reserve({id:review.id,intent:{snapshot:review.snapshot,input:review.input,request:review.request}});
+  const stop=async why=>{
+   await journal.append({type:'PRE_DISPATCH_STOP_NO_RETRY',why,at:now()});
+   const open=await journal.openRecord();
+   const d=RP.decideRelease(open,{now:now()});
+   if(d.release){await journal.release(d,{id:open.intent.id,eventCount:open.events.length});fence=false}
+   return {state:'NOT_SENT',why};
+  };
+  try{
+   ck(now()<review.expiresAt,'REVIEW_EXPIRED');
+   ck(qty(await walletRequest({method:'eth_chainId',params:[]}))===BigInt(config.chainId),'WRONG_CHAIN');
+   ck(now()<review.expiresAt,'REVIEW_EXPIRED');
+  }catch(e){return stop(String(e.message||e))}
+  await journal.append({type:'DISPATCH',at:now()});
+  let settled=false,slowTimer;
+  const pending=walletRequest({method:'eth_sendTransaction',params:[{...review.request}]});
+  const slowRace=new Promise(res=>{slowTimer=setTimeout(()=>res('SLOW'),slowMs)});
+  let hash;
+  try{
+   const first=await Promise.race([pending,slowRace]);
+   clearTimeout(slowTimer);
+   if(first==='SLOW'&&!settled){
+    onSlow();
+    // Not a cancellation: the wallet may still return a hash later.
+    pending.then(async h=>{settled=true;
+     if(typeof h==='string'&&H32.test(h)){await journal.append({type:'HASH',hash:lower(h),late:true,at:now()});onLateHash(lower(h))}
+     else{await journal.append({type:'WALLET_INVALID_RESULT',late:true,at:now()});onLateHash(null,new Error('WALLET_RETURNED_NO_HASH'))}
+    },async e=>{settled=true;
+     await journal.append(rejected(e)?{type:'USER_REJECTED_NO_RETRY',late:true,at:now()}:
+      {type:'WALLET_ERROR_UNKNOWN',message:String(e&&e.message||e).slice(0,300),late:true,at:now()});
+     onLateHash(null,e);
+    });
+    return {state:'WALLET_NO_ANSWER_YET'};
+   }
+   hash=first;settled=true;
+  }catch(e){
+   settled=true;clearTimeout(slowTimer);
+   if(rejected(e)){
+    await journal.append({type:'USER_REJECTED_NO_RETRY',at:now()});
+    const open=await journal.openRecord();
+    const d=RP.decideRelease(open,{now:now()});
+    if(d.release){await journal.release(d,{id:open.intent.id,eventCount:open.events.length});fence=false}
+    return {state:'REJECTED_IN_WALLET'};
+   }
+   await journal.append({type:'WALLET_ERROR_UNKNOWN',message:String(e&&e.message||e).slice(0,300),at:now()});
+   return {state:'UNCERTAIN',error:String(e&&e.message||e)};
+  }
+  if(!(typeof hash==='string'&&H32.test(hash))){
+   await journal.append({type:'WALLET_INVALID_RESULT',at:now()});
+   return {state:'UNCERTAIN',error:'WALLET_RETURNED_NO_HASH'};
+  }
+  await journal.append({type:'HASH',hash:lower(hash),at:now()});
+  return {state:'SENT',hash:lower(hash)};
+ }
+ // Record a receipt observation and close the operation when policy allows.
+ async function observe(result){
+  const open=await journal.openRecord();
+  ck(open,'NO_OPEN_OPERATION');
+  await journal.append({type:'RECEIPT_OBSERVATION',hash:result.hash,result:{hash:result.hash,state:result.state},at:now()});
+  const again=await journal.openRecord();
+  const d=RP.decideRelease(again,{now:now()});
+  if(d.release){await journal.release(d,{id:again.intent.id,eventCount:again.events.length});fence=false}
+  return d;
+ }
+ async function releaseAfterScan(scan,acknowledged){
+  const open=await journal.openRecord();
+  ck(open,'NO_OPEN_OPERATION');
+  const d=RP.decideRelease(open,{scan,acknowledged,now:now()});
+  if(d.release){await journal.release(d,{id:open.intent.id,eventCount:open.events.length});fence=false}
+  return d;
+ }
+ function hashOf(open){
+  const h=open&&open.events.filter(e=>e.type==='HASH').map(e=>e.hash);
+  return h&&h.length?h[h.length-1]:null;
+ }
+ return Object.freeze({send,observe,releaseAfterScan,hashOf,get fenced(){return fence}});
+}
+
+return Object.freeze({SEL,TOPIC,checkConfig,priceFormula,phase,countdown,formatEth,utc,quantityInput,
+ readSaleStatus,prepareBuy,matchBuyEvents,readOutcome,createSender});
+})();
+
+// EVERLINE public site — sale status, countdown and Genesis purchase UI. 2026-12-31.
+// Reads: public RPC for sale status (automatic, read-only); the connected wallet
+// for preparation, sending and receipts. No automatic retry or resend.
+(function(){
+const CFG=window.EVERLINE_CONFIG,$=id=>document.getElementById(id);
+const E=EverlineBuy;E.checkConfig(CFG);
+const REVIEW_TTL=60000,MIN_SEND_LEFT=10000,POLL_MS=30000,RECEIPT_MS=5000,RECEIPT_MAX=120;
+const ui={status:null,statusError:null,override:'live',provider:null,providers:new Map(),account:null,
+ store:null,journal:null,sender:null,review:null,busy:false,open:null,scan:null,poll:null,receiptTimer:null,epoch:0};
+const nf=n=>BigInt(n).toLocaleString('en-US');
+const say=(id,text,err=false)=>{const el=$(id);el.textContent=text;el.classList.toggle('err',!!err)};
+const msg=e=>{const m=String(e&&e.message||e);
+ const map={WRONG_CHAIN:'Your wallet is on another network. Switch to '+CFG.network+'.',SALE_NOT_STARTED:'The sale has not started yet.',
+  SALE_ENDED:'The Genesis sale has ended.',NOT_ENOUGH_SUPPLY:'Not enough Genesis left for this quantity.',QUOTE_MISMATCH:'Price check failed. Nothing was sent.',
+  REVIEW_EXPIRED:'The review expired. Prepare it again.',PREVIOUS_OPERATION_OPEN:'A previous purchase from this browser is still unresolved.',
+  QUANTITY_1_TO_50:'Enter a whole number from 1 to 50.',COLLECTION_NOT_CONFIGURED:'The collection address is not configured yet.'};
+ for(const k in map)if(m.includes(k))return map[k];
+ return m.length>160?m.slice(0,160)+'…':m};
+
+// ---------- public sale status (read-only) ----------
+let rpcId=0;
+async function publicRequest(method,params){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
+ try{
+  const r=await fetch(CFG.rpc,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+   credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal,
+   body:JSON.stringify({jsonrpc:'2.0',id:++rpcId,method,params})});
+  if(!r.ok)throw new Error('RPC HTTP '+r.status);
+  const j=await r.json();if(j.error)throw new Error(j.error.message||'RPC error');return j.result;
+ }finally{clearTimeout(timer)}
+}
+async function refreshStatus(){
+ if(!CFG.collection){ui.statusError='COLLECTION_NOT_CONFIGURED';render();return}
+ try{ui.status=await E.readSaleStatus(publicRequest,CFG);ui.statusError=null;ui.statusAt=Date.now()}
+ catch(e){ui.statusError=String(e.message||e)}
+ render();
+}
+function simulated(kind){
+ const now=BigInt(Math.floor(Date.now()/1000)),p=4000000000000000n;
+ const s={before:{saleStart:now+86400n*3n+3723n,genesisMinted:0n},open:{saleStart:now-86400n,genesisMinted:1234n},
+  ended:{saleStart:now-31104000n-10n,genesisMinted:43210n},soldout:{saleStart:now-86400n*90n,genesisMinted:100000n}}[kind];
+ s.saleEnd=s.saleStart+31104000n;s.startPrice=p;s.nextPrice=s.genesisMinted<100000n?E.priceFormula(p,s.genesisMinted,1n):null;
+ s.phase=kind;return s;
+}
+function current(){
+ if(ui.override!=='live')return simulated(ui.override);
+ if(ui.status){const s={...ui.status};s.phase=E.phase(s,Math.floor(Date.now()/1000));return s}
+ if(CFG.saleStartFallback!==null&&Date.now()/1000<CFG.saleStartFallback)
+  return {fallback:true,phase:'before',saleStart:BigInt(CFG.saleStartFallback),saleEnd:BigInt(CFG.saleStartFallback)+31104000n};
+ return null;
+}
+function render(){
+ const s=current(),nowSec=Math.floor(Date.now()/1000);
+ const live=$('buyLive'),ended=$('buyEnded');
+ if(!s){
+  say('fMinted','Unavailable');say('fPrice','Unavailable');say('fWin','Unavailable');
+  say('winTimer','Sale data unavailable');say('buyPhase',ui.statusError?('Live sale data unavailable: '+msg(ui.statusError)):'Loading sale data…',!!ui.statusError);
+  live.hidden=false;ended.hidden=true;sync();return;
+ }
+ const sim=ui.override!=='live'?' (simulated preview)':'';
+ say('fMinted',s.genesisMinted===undefined?'Not loaded':nf(s.genesisMinted)+' / 100,000');
+ if(s.phase==='before'){
+  $('lPrice').textContent='Launch price';say('fPrice',s.nextPrice!==undefined?E.formatEth(s.nextPrice):'Not loaded');
+  $('lWin').textContent='Sale starts';say('fWin',E.utc(s.saleStart));
+  say('winTimer','Sale starts in '+E.countdown(Number(s.saleStart)-nowSec));
+  say('buyPhase','Sale starts '+E.utc(s.saleStart)+' · in '+E.countdown(Number(s.saleStart)-nowSec)+sim+(s.fallback?' · live sale data not loaded':''));
+  live.hidden=false;ended.hidden=true;
+  if(ui.override==='live'&&Number(s.saleStart)<=nowSec&&!ui.refreshing){ui.refreshing=true;refreshStatus().finally(()=>{ui.refreshing=false})}
+ }else if(s.phase==='open'){
+  $('lPrice').textContent='Price now';say('fPrice',E.formatEth(s.nextPrice));
+  $('lWin').textContent='Sale ends';say('fWin',E.utc(s.saleEnd));
+  say('winTimer','Sale ends in '+E.countdown(Number(s.saleEnd)-nowSec));
+  say('buyPhase','Sale is open · '+nf(s.genesisMinted)+' of 100,000 Genesis minted · price now '+E.formatEth(s.nextPrice)+sim);
+  live.hidden=false;ended.hidden=true;
+ }else{
+  const sold=s.phase==='soldout';
+  $('lPrice').textContent='Final primary price';say('fPrice',sold?'Sold out':'Sale closed');
+  $('lWin').textContent='Genesis sale';say('fWin',sold?'Sold out':'Ended '+E.utc(s.saleEnd));
+  say('winTimer',sold?'Genesis sold out':'Genesis sale has ended');
+  $('endTitle').textContent=(sold?'Genesis sold out':'Genesis sale has ended')+sim;
+  say('endText',nf(s.genesisMinted)+' Genesis minted. No more Genesis can ever be minted. Claims and viewing continue on this page.');
+  // An unresolved purchase must stay visible even after the sale ends.
+  live.hidden=!ui.open;ended.hidden=false;
+ }
+ sync();
+}
+
+// ---------- wallet ----------
+window.addEventListener('eip6963:announceProvider',e=>{
+ const d=e.detail;if(!d||!d.provider||typeof d.provider.request!=='function'||!d.info||!d.info.uuid)return;
+ if(!ui.providers.has(d.info.uuid)){ui.providers.set(d.info.uuid,d);
+  const o=document.createElement('option');o.value=d.info.uuid;o.textContent=String(d.info.name||d.info.rdns||'Wallet').slice(0,40);$('buyWallet').append(o);
+  $('buyWalletWrap').hidden=ui.providers.size<2;}
+});
+window.dispatchEvent(new Event('eip6963:requestProvider'));
+const wreq=(method,params=[])=>ui.provider.request({method,params});
+function resetSession(why){
+ ui.epoch++;ui.review=null;ui.scan=null;stopReceipt();
+ if(why)say('buyState',why);
+ sync();
+}
+async function connect(){
+ if(ui.busy)return;ui.busy=true;sync();
+ const epoch=++ui.epoch;
+ try{
+  let p=null;
+  if(ui.providers.size){p=(ui.providers.get($('buyWallet').value)||[...ui.providers.values()][0]).provider}
+  else if(window.ethereum&&typeof window.ethereum.request==='function')p=window.ethereum;
+  if(!p)throw new Error('No browser wallet found. Install a wallet extension such as MetaMask.');
+  if(ui.provider!==p){
+   ui.provider=p;
+   p.on&&p.on('accountsChanged',a=>{ui.account=Array.isArray(a)&&a[0]?String(a[0]).toLowerCase():null;openJournal().catch(()=>{});resetSession('Wallet account changed. Review again.')});
+   p.on&&p.on('chainChanged',()=>resetSession('Wallet network changed. Review again.'));
+  }
+  say('buyState','Waiting for the wallet to share an account…');
+  const acc=await wreq('eth_requestAccounts');
+  if(epoch!==ui.epoch)return;
+  if(!Array.isArray(acc)||!/^0x[0-9a-fA-F]{40}$/.test(acc[0]||''))throw new Error('The wallet did not share an account.');
+  ui.account=acc[0].toLowerCase();
+  await openJournal();
+  const chain=BigInt(await wreq('eth_chainId'));
+  say('buyState',chain===BigInt(CFG.chainId)?'Connected: '+ui.account+'. Press Review purchase.':'Connected: '+ui.account+'. Switch the wallet to '+CFG.network+'.',chain!==BigInt(CFG.chainId));
+  ui.wrongChain=chain!==BigInt(CFG.chainId);
+ }catch(e){say('buyState',msg(e),true)}
+ finally{ui.busy=false;sync()}
+}
+async function openJournal(){
+ ui.journal=ui.sender=ui.open=null;
+ if(!ui.account||!CFG.collection)return;
+ if(!ui.store){
+  try{ui.store=await BJ.openIndexedDBStore();BJ.requestPersistence().then(r=>{ui.persist=r})}
+  catch(e){ui.store=null;throw new Error('This browser cannot keep a purchase record (storage unavailable). Purchases are disabled here to prevent accidental double sending.')}
+ }
+ ui.journal=BJ.createBrowserJournal(ui.store,BJ.namespaceFor(CFG.chainId,CFG.collection,ui.account));
+ ui.sender=E.createSender({config:CFG,journal:ui.journal,walletRequest:a=>ui.provider.request(a),slowMs:120000,
+  onSlow:()=>{say('buyState','The wallet has not answered for 2 minutes. This is not a cancellation: do not send again. Finish or reject the request in your wallet.',true);loadOpen()},
+  onLateHash:h=>{loadOpen().then(()=>{if(h){say('buyState','The wallet returned a transaction hash: '+h+'. Checking the result…');startReceipt(h)}else say('buyState','The wallet answered without a transaction hash. Check the result below.',true)})}});
+ await loadOpen();
+}
+async function loadOpen(){
+ ui.open=ui.journal?await ui.journal.openRecord():null;
+ const box=$('buyRecovery');box.hidden=!ui.open;
+ if(ui.open){
+  const h=ui.sender.hashOf(ui.open),inp=ui.open.intent.intent.input;
+  say('recText','An earlier purchase from this browser is not resolved yet: '+inp.quantity+' Genesis for '+E.formatEth(inp.value)+', prepared at block '+ui.open.intent.intent.snapshot.blockNumber+'. '+
+   (h?'Transaction hash: '+h+'.':'No transaction hash was received.')+' Do not send it again — check the result first.');
+  $('recCheck').hidden=!h;$('recScan').hidden=!!h;
+  $('recLink').hidden=!h||!CFG.explorer;if(h&&CFG.explorer)$('recLink').href=CFG.explorer+'/tx/'+h;
+ }
+ sync();
+}
+
+// ---------- prepare, review, send ----------
+async function prepare(){
+ if(ui.busy)return;ui.busy=true;ui.review=null;sync();const epoch=ui.epoch;
+ try{
+  say('buyState','Reading a fresh price and sale state from your wallet’s network… Nothing is sent.');
+  const r=await E.prepareBuy((m,p)=>wreq(m,p),CFG,{account:ui.account,quantity:$('qty').value,now:Date.now(),ttlMs:REVIEW_TTL});
+  if(epoch!==ui.epoch)return;
+  ui.review=r;$('buyAck').checked=false;
+  const q=BigInt(r.input.quantity),v=BigInt(r.input.value);
+  say('qTotal',E.formatEth(v));say('qAvg',E.formatEth(v/q)+(v%q?' (rounded down)':''));
+  say('revText','You buy '+q+' Genesis for exactly '+E.formatEth(v)+' ('+v+' wei) plus the network fee shown by your wallet. Buyer: '+r.input.from+'. Contract: '+r.request.to+'. Price read at block '+r.snapshot.blockNumber+'.');
+  say('buyState','Review ready. Tick the box, then press Confirm in wallet within the time shown.');
+ }catch(e){say('buyState',msg(e),true)}
+ finally{ui.busy=false;sync()}
+}
+async function send(){
+ const r=ui.review;if(ui.busy||!r||!$('buyAck').checked)return;
+ ui.busy=true;sync();
+ try{
+  say('buyState','Saving a purchase record in this browser, then opening your wallet… Confirm or reject there.');
+  const out=await ui.sender.send(r,{confirmed:true});
+  ui.review=null;
+  if(out.state==='SENT'){say('buyState','Sent. Transaction hash: '+out.hash+'. Waiting for the network…');await loadOpen();startReceipt(out.hash)}
+  else if(out.state==='REJECTED_IN_WALLET'){say('buyState','Rejected in the wallet. Nothing was sent. You can review again.');await loadOpen()}
+  else if(out.state==='NOT_SENT'){say('buyState','Stopped before the wallet was asked: '+msg(out.why)+' Nothing was sent.',true);await loadOpen()}
+  else if(out.state==='WALLET_NO_ANSWER_YET'){await loadOpen()}
+  else{say('buyState','The wallet returned an error, so the result is unknown. Do not send again; use the check below.',true);await loadOpen()}
+ }catch(e){say('buyState',msg(e),true);ui.review=null;await loadOpen().catch(()=>{})}
+ finally{ui.busy=false;sync()}
+}
+
+// ---------- receipt and recovery (read-only) ----------
+function stopReceipt(){if(ui.receiptTimer){clearTimeout(ui.receiptTimer);ui.receiptTimer=null}}
+function startReceipt(hash){
+ stopReceipt();let n=0;const epoch=ui.epoch;
+ const tick=async()=>{
+  if(epoch!==ui.epoch)return;n++;
+  try{
+   const open=ui.open||await ui.journal.openRecord();
+   const intent=open?open.intent.intent:ui.lastIntent;
+   const res=await E.readOutcome((m,p)=>wreq(m,p),CFG,hash,intent);
+   if(epoch!==ui.epoch)return;
+   if(res.state!=='RECEIPT_PENDING'&&open){ui.lastIntent=intent;await ui.sender.observe(res);await loadOpen()}
+   showResult(res);
+   if(res.state==='RECEIPT_PENDING'||res.state==='MINED_OPERATION_EVENTS_MATCHED_NOT_FINAL'||res.state==='MINED_REVERTED_NOT_FINAL'){
+    if(n<RECEIPT_MAX)ui.receiptTimer=setTimeout(tick,RECEIPT_MS);
+    else say('buyResult','Still not final after automatic checks. Press Check transaction later.');
+   }
+   if(res.state!=='RECEIPT_PENDING')refreshStatus();
+  }catch(e){say('buyResult','Could not read the transaction: '+msg(e)+'. Press Check transaction to try reading again.',true)}
+ };
+ tick();
+}
+function showResult(r){
+ const link=CFG.explorer?' ('+CFG.explorer+'/tx/'+r.hash+')':'';
+ const t={RECEIPT_PENDING:'Waiting for the transaction to be included…',
+  MINED_OPERATION_EVENTS_MATCHED_NOT_FINAL:'Purchased: Genesis #'+r.firstTokenId+(r.quantity>1?'–#'+(BigInt(r.firstTokenId||0)+BigInt(r.quantity||1)-1n):'')+' for '+(r.totalPriceWei?E.formatEth(r.totalPriceWei):'')+'. Included in block '+r.blockNumber+'; waiting for finality.',
+  FINALIZED_OPERATION_EVENTS_MATCHED:'Purchase final: Genesis #'+r.firstTokenId+(r.quantity>1?'–#'+(BigInt(r.firstTokenId||0)+BigInt(r.quantity||1)-1n):'')+' for '+(r.totalPriceWei?E.formatEth(r.totalPriceWei):'')+'. Block '+r.blockNumber+'.',
+  MINED_REVERTED_NOT_FINAL:'The transaction failed (reverted). No NFT was bought; the network fee may be spent. You can review again.',
+  FINALIZED_REVERTED:'The transaction failed (reverted, final). No NFT was bought; the network fee may be spent.',
+  OPERATION_EVIDENCE_STOP:'The transaction succeeded but its events do not match this purchase ('+r.error+'). Do not send again; check it in the explorer.'}[r.state]||r.state;
+ say('buyResult',t+' Transaction: '+r.hash+link,r.state.includes('REVERTED')||r.state==='OPERATION_EVIDENCE_STOP');
+}
+async function recheck(){
+ if(ui.busy||!ui.open)return;const h=ui.sender.hashOf(ui.open);if(h)startReceipt(h);
+}
+async function scan(){
+ if(ui.busy||!ui.open)return;ui.busy=true;sync();
+ try{
+  const s=ui.open.intent.intent.snapshot;
+  say('recScanText','Scanning your account’s purchases since block '+(BigInt(s.blockNumber)+1n)+'…');
+  ui.scan=await AS.scanAccountOperations((m,p)=>wreq(m,p),{chainId:CFG.chainId,contract:CFG.collection,account:ui.account,fromBlock:BigInt(s.blockNumber)+1n});
+  const n=ui.scan.matches.length;
+  say('recScanText',n?('Found '+n+' purchase or claim event(s) from your account after the review: '+ui.scan.matches.map(m=>m.event+' '+m.txHash).join(', ')+'. Tick the box to confirm you checked your wallet activity, then unlock.'):
+   'No purchase from your account found up to block '+ui.scan.toBlock+'. Pending transactions are not visible here. Check your wallet activity; unlock is possible 10 minutes after the review.');
+ }catch(e){say('recScanText','Scan failed: '+msg(e),true);ui.scan=null}
+ finally{ui.busy=false;sync()}
+}
+async function unlock(){
+ if(ui.busy||!ui.open||!ui.scan)return;ui.busy=true;sync();
+ try{
+  const d=await ui.sender.releaseAfterScan(ui.scan,$('recAck').checked);
+  if(d.release){say('recScanText','Unlocked ('+d.reason+'). You can review a new purchase.');ui.scan=null;await loadOpen()}
+  else say('recScanText',d.why==='WAIT_REQUIRED'?'Wait until '+new Date(d.waitUntil).toISOString().slice(11,19)+' UTC, scan again and unlock.':
+   d.why==='WALLET_ACTIVITY_ACK_REQUIRED'?'Tick the box first.':'Not unlocked: '+d.why+'. Scan again.',true);
+ }catch(e){say('recScanText',msg(e),true)}
+ finally{ui.busy=false;sync()}
+}
+async function switchChain(){
+ if(ui.busy||!ui.provider)return;ui.busy=true;sync();
+ try{try{await wreq('wallet_switchEthereumChain',[{chainId:CFG.chainIdHex}])}
+  catch(e){const c=e&&(e.code??(e.data&&e.data.originalError&&e.data.originalError.code));
+   if(c!==4902&&!/unrecognized chain|not added|unknown chain/i.test(String(e&&e.message)))throw e;
+   await wreq('wallet_addEthereumChain',[{chainId:CFG.chainIdHex,chainName:CFG.network,nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[CFG.rpc],blockExplorerUrls:[CFG.explorer]}])}
+  ui.wrongChain=BigInt(await wreq('eth_chainId'))!==BigInt(CFG.chainId);
+  say('buyState',ui.wrongChain?'Still on another network.':'Network: '+CFG.network+'. Press Review purchase.',ui.wrongChain)}
+ catch(e){say('buyState',msg(e),true)}
+ finally{ui.busy=false;sync()}
+}
+
+// ---------- state sync ----------
+function sync(){
+ const s=current(),open=s&&s.phase==='open'&&ui.override==='live';
+ const q=$('qty').value,validQ=/^(?:[1-9]|[1-4][0-9]|50)$/.test(q.trim());
+ $('qty').setAttribute('aria-invalid',String(!validQ));
+ $('qMinus').disabled=ui.busy||!validQ||q.trim()==='1';$('qPlus').disabled=ui.busy||!validQ||q.trim()==='50';
+ const left=ui.review?ui.review.expiresAt-Date.now():0;
+ if(ui.review&&left<=0){ui.review=null;say('buyState','The review expired (60 seconds). Press Review purchase again.')}
+ const connected=!!ui.account&&!!ui.sender;
+ $('buyConnect').hidden=connected;$('buyConnect').disabled=ui.busy;
+ $('walletBtn').disabled=ui.busy||connected;$('walletBtn').textContent=connected?ui.account.slice(0,6)+'…'+ui.account.slice(-4):'Connect wallet';
+ $('buySwitch').hidden=!(connected&&ui.wrongChain);$('buySwitch').disabled=ui.busy;
+ $('buyBtn').hidden=!connected;
+ $('buyBtn').disabled=ui.busy||!open||!validQ||!!ui.open||ui.wrongChain||!!ui.review;
+ $('buyBtn').textContent=!s||s.phase==='before'?'Review purchase — opens at sale start':ui.override!=='live'?'Review purchase — disabled in preview':'Review purchase';
+ $('buyReview').hidden=!ui.review;
+ $('buyAck').disabled=ui.busy||!ui.review;
+ $('buySend').disabled=ui.busy||!ui.review||!$('buyAck').checked||left<MIN_SEND_LEFT||!!ui.open;
+ $('buySend').textContent=ui.review?'Confirm in wallet ('+Math.max(0,Math.ceil(left/1000))+' s)':'Confirm in wallet';
+ if(ui.review&&left<MIN_SEND_LEFT)say('revTimer','Less than 10 seconds left — review again to send safely.',true);
+ else say('revTimer',ui.review?'Review valid for '+Math.ceil(left/1000)+' more seconds.':'');
+ $('recCheck').disabled=ui.busy;$('recScanBtn').disabled=ui.busy;$('recAck').disabled=ui.busy||!ui.scan;
+ $('recUnlock').disabled=ui.busy||!ui.scan;
+}
+$('qty').addEventListener('input',()=>{ui.review=null;say('qTotal','Not quoted');say('qAvg','Not quoted');sync()});
+$('qMinus').addEventListener('click',()=>{const n=Number($('qty').value);if(n>1){$('qty').value=String(n-1);$('qty').dispatchEvent(new Event('input'))}});
+$('qPlus').addEventListener('click',()=>{const n=Number($('qty').value);if(n<50){$('qty').value=String(n+1);$('qty').dispatchEvent(new Event('input'))}});
+$('buyConnect').addEventListener('click',connect);$('walletBtn').addEventListener('click',connect);
+$('buySwitch').addEventListener('click',switchChain);
+$('buyBtn').addEventListener('click',prepare);$('buySend').addEventListener('click',send);
+$('buyAck').addEventListener('change',sync);
+$('recCheck').addEventListener('click',recheck);$('recScanBtn').addEventListener('click',scan);
+$('recAck').addEventListener('change',sync);$('recUnlock').addEventListener('click',unlock);
+$('previewPhase').addEventListener('change',()=>{ui.override=$('previewPhase').value;ui.review=null;render()});
+setInterval(render,1000);
+setInterval(()=>{if(document.visibilityState==='visible'&&ui.override==='live')refreshStatus()},POLL_MS);
+window.EVERLINE_BUY_UI=Object.freeze({render,sync,state:()=>ui});
+refreshStatus();
+})();
+
+</script>
+<!-- EVERLINE_BUY_END -->
+<script>
+/* EVERLINE read-only viewer + owner search from docs/reviews/safe-write-core-v1/index.html (sha f0de2c3c…). Change 2026-11-02: owner search checks ownerOf for every minted ID when totalMinted <= 250. */
+"use strict";
+const C={"collection": window.EVERLINE_CONFIG.collection, "chainId": window.EVERLINE_CONFIG.chainId, "calls": {"saleStart()": "0xab0bcc41", "saleEnd()": "0xc10b9358", "genesisMinted()": "0x153de143", "totalMinted()": "0xa2309ff8", "CLAIM_INTERVAL()": "0x49d3a0c1", "MAX_TOTAL()": "0xcd60fe35", "GENESIS_CAP()": "0x5efd5b16", "MAX_OFFSPRING()": "0xd3c5a85e", "quote": "0x655a8b710000000000000000000000000000000000000000000000000000000000000001", "ownerOf(uint256)": "0x6352211e", "tokenState(uint256)": "0x9745cc3d", "tokenURI(uint256)": "0xc87b56dd"}}, $=id=>document.getElementById(id);
+
+// EVERLINE_WALLETFREE_BROWSER_V1
+const PUBLIC_RPC=window.EVERLINE_CONFIG.rpc;
+const providers=[];
+let provider=null,busy=false,lastURL=null,lastStep="",readEpoch=0;
+let activeRead=null,rpcId=0;
+const check=(b,m)=>{if(!b)throw new Error(m)};
+const word=n=>n.toString(16).padStart(64,"0");
+const allowed=new Set(["eth_chainId","eth_call","eth_getBlockByNumber","eth_getLogs"]);
+$("address").textContent=C.collection;
+
+function invalidateRead(message){
+ preparationNotice(message);
+ readEpoch++;
+ activeRead?.controller.abort(new Error("Read superseded"));
+ clearOwnerSnapshot(message);
+ clearToken();
+ $("collection").textContent="Not loaded. Read again.";
+ $("message").textContent=message;
+ $("report").textContent="Read invalidated; no current result. Transactions: 0.";
+}
+function guardContext(ctx){
+ check(ctx&&ctx.epoch===readEpoch,"Read superseded");
+ if(ctx.controller.signal.aborted)
+  throw ctx.controller.signal.reason||new Error("Read cancelled");
+}
+window.addEventListener("eip6963:announceProvider",e=>{
+ const d=e.detail;
+ if(d?.info?.rdns==="io.metamask"&&d.provider&&!providers.includes(d.provider))
+  providers.push(d.provider);
+});
+// Provider discovery is requested only for an explicit wallet read.
+async function wallet(){
+ if(provider)return provider;
+ window.dispatchEvent(new Event("eip6963:requestProvider"));
+ await new Promise(r=>setTimeout(r,400));
+ if(providers.length===1)provider=providers[0];
+ else if(providers.length>1)throw new Error("Multiple MetaMask providers");
+ else if(Array.isArray(window.ethereum?.providers)){
+  const p=window.ethereum.providers.filter(x=>x.isMetaMask&&!x.isRabby);
+  check(p.length===1,"Cannot select MetaMask unambiguously");provider=p[0];
+ }else if(window.ethereum?.isMetaMask&&!window.ethereum?.isRabby){
+  provider=window.ethereum;
+ }
+ check(provider&&typeof provider.request==="function",
+       "MetaMask is not available in this browser");
+ const changed=message=>{
+  if($("source").value==="wallet")invalidateRead(message);
+  else cancelPreparationRead(message);
+ };
+ provider.on?.("chainChanged",()=>changed("MetaMask network changed. Read again."));
+ provider.on?.("accountsChanged",()=>changed("MetaMask account changed. Read again."));
+ provider.on?.("disconnect",()=>changed("MetaMask disconnected. Read again."));
+ return provider;
+}
+async function limited(task,parent,ms){
+ const ctl=new AbortController();
+ const relay=()=>ctl.abort(parent.reason||new Error("Read cancelled"));
+ parent.addEventListener("abort",relay,{once:true});
+ if(parent.aborted)relay();
+ const timer=setTimeout(()=>ctl.abort(new Error("RPC timeout (12 seconds)")),ms);
+ let listener;
+ try{
+  return await new Promise((resolve,reject)=>{
+   listener=()=>reject(ctl.signal.reason||new Error("Read cancelled"));
+   ctl.signal.addEventListener("abort",listener,{once:true});
+   if(ctl.signal.aborted){listener();return;}
+   Promise.resolve().then(()=>task(ctl.signal)).then(resolve,reject);
+  });
+ }finally{
+  clearTimeout(timer);
+  parent.removeEventListener("abort",relay);
+  if(listener)ctl.signal.removeEventListener("abort",listener);
+ }
+}
+async function rpc(method,params=[],ctx){
+ check(allowed.has(method),"Write, signature and account-access RPC methods are disabled");
+ guardContext(ctx);
+ lastStep=method;
+ const result=await limited(async signal=>{
+  guardContext(ctx);
+  if(ctx.source==="wallet"){
+   const p=await wallet();
+   guardContext(ctx);
+   check(!signal.aborted,"RPC cancelled");
+   return p.request({method,params});
+  }
+  check(ctx.source==="public","Unknown read source");
+  const id=++rpcId;
+  let response;
+  try{
+   response=await fetch(PUBLIC_RPC,{
+    method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
+    redirect:"error",referrerPolicy:"no-referrer",signal,
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id,method,params})
+   });
+  }catch(e){
+   if(signal.aborted)throw signal.reason||e;
+   throw new Error("Public RPC unavailable (network/CORS)");
+  }
+  check(response.ok,"Public RPC HTTP "+response.status);
+  const text=await response.text();
+  check(text.length<=2000000,"RPC response exceeds the local safety limit");
+  let packet;
+  try{packet=JSON.parse(text)}catch{throw new Error("Invalid JSON from public RPC")}
+  check(packet&&packet.jsonrpc==="2.0"&&packet.id===id,"Invalid JSON-RPC envelope");
+  if(packet.error)
+   throw new Error("RPC error "+packet.error.code+": "+String(packet.error.message||"Read rejected"));
+  check(Object.prototype.hasOwnProperty.call(packet,"result"),"Missing RPC result");
+  return packet.result;
+ },ctx.controller.signal,12000);
+ guardContext(ctx);
+ return result;
+}
+function eth(n){
+ const f=(n%1000000000000000000n).toString().padStart(18,"0").replace(/0+$/,"");
+ return (n/1000000000000000000n).toString()+(f?"."+f:"");
+}
+function date(n){
+ if(n>8640000000000n)return n.toString()+" Unix seconds";
+ return new Date(Number(n)*1000).toISOString();
+}
+function clearToken(){
+ $("art").hidden=true;$("art").removeAttribute("src");
+ if(lastURL){URL.revokeObjectURL(lastURL);lastURL=null;}
+ $("details").replaceChildren();$("title").textContent="Token";
+}
+function row(k,v){
+ const dt=document.createElement("dt"),dd=document.createElement("dd");
+ dt.textContent=k;dd.textContent=v;$("details").append(dt,dd);
+}
+function abiString(encoded){
+ check(/^0x(?:[0-9a-fA-F]{2})+$/.test(encoded),"Invalid ABI string");
+ const h=encoded.slice(2),size=h.length/2;
+ const offset=Number(BigInt("0x"+h.slice(0,64)));
+ check(Number.isSafeInteger(offset)&&offset>=32&&offset+32<=size,"Invalid ABI offset");
+ const len=Number(BigInt("0x"+h.slice(offset*2,offset*2+64)));
+ check(Number.isSafeInteger(len)&&len>=0&&offset+32+len<=size,"Invalid ABI length");
+ return new TextDecoder("utf-8",{fatal:true}).decode(
+  Uint8Array.from(h.slice((offset+32)*2,(offset+32+len)*2).match(/../g)||[],x=>parseInt(x,16)));
+}
+function base64(s){
+ return new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0)));
+}
+const networkRPC=rpc;
+async function load(connect,currentRead,ctx){
+ const guard=()=>guardContext(ctx);
+ const rpc=async(method,params=[])=>{
+  guard();
+  const result=await networkRPC(method,params,ctx);
+  guard();
+  return result;
+ };
+ const chain=async()=>{
+  const value=await rpc("eth_chainId");
+  check(typeof value==="string"&&/^0x[0-9a-fA-F]+$/.test(value),
+        "Invalid chain ID response");
+  check(BigInt(value)===BigInt(C.chainId),
+        ctx.source==="wallet"?"Select Base in MetaMask":
+        "Public RPC returned the wrong chain; read refused");
+ };
+ guard();
+ clearToken();$("collection").textContent="Loading…";
+ const input=$("token").value.trim();
+ check(/^[1-9][0-9]{0,77}$/.test(input),"Enter a positive decimal Token ID");
+ const id=BigInt(input);
+ check(id<(1n<<256n),"Token ID exceeds uint256");
+ await chain();guard();
+ const block=await rpc("eth_getBlockByNumber",["latest",false]);
+ check(block&&typeof block.number==="string"&&
+       /^0x[0-9a-fA-F]+$/.test(block.number)&&
+       typeof block.timestamp==="string"&&/^0x[0-9a-fA-F]+$/.test(block.timestamp)&&
+       typeof block.hash==="string"&&/^0x[0-9a-fA-F]{64}$/.test(block.hash),
+       "Invalid snapshot block");
+ const blockRef={blockHash:block.hash,requireCanonical:true};
+ const tag=block.number,now=BigInt(block.timestamp);
+ const clockWarning=Math.abs(Date.now()/1000-Number(now))>=300;
+ const timeWarning=clockWarning?
+ " WARNING: device clock and RPC block time differ by at least five minutes. Data and readiness are as of the displayed block, not guaranteed current.":"";
+ const call=async data=>{
+  lastStep="eth_call "+data.slice(0,10);
+  try{return await rpc("eth_call",[{to:C.collection,data},blockRef])}
+  catch(e){
+   guard();
+   throw new Error("Hash-pinned eth_call failed (EIP-1898 required): "+
+                   String(e.message||e));
+  }
+ };
+ const read=async key=>{
+  const raw=await call(C.calls[key]);
+  check(typeof raw==="string"&&/^0x[0-9a-fA-F]{64}$/.test(raw),
+        "Invalid uint256 response: "+key);
+  return BigInt(raw);
+ };
+ const [start,end,total,genesis,interval,maxTotal,genCap,maxOff]=await Promise.all(
+  ["saleStart()","saleEnd()","totalMinted()","genesisMinted()",
+   "CLAIM_INTERVAL()","MAX_TOTAL()","GENESIS_CAP()","MAX_OFFSPRING()"].map(read));
+ const sale=now<start?"Not started":now>=end?"Closed":
+   genesis>=genCap||total>=maxTotal?"Sold out":"Open";
+ let quote="Unavailable";
+ if(genesis<genCap&&total<maxTotal)
+  quote=eth(await read("quote"))+" test ETH (gas extra)";
+ const collectionText=
+  "Sale: "+sale+" · Genesis: "+genesis+" / "+genCap+
+  " · All tokens: "+total+" / "+maxTotal+
+  ". Next single-token quote: "+quote+
+  ". Sale starts "+date(start)+", ends "+date(end)+
+  ". A quote does not reserve price or supply.";
+
+ const raw=await call(C.calls["tokenState(uint256)"]+word(id));
+ check(/^0x[0-9a-fA-F]{384}$/.test(raw),"Invalid TokenState response");
+ const names=["level","bornAt","cycleStartedAt","offspringMinted","parentId","generation"];
+ const s={};names.forEach((k,i)=>s[k]=BigInt("0x"+raw.slice(2+i*64,66+i*64)));
+ const ownerRaw=await call(C.calls["ownerOf(uint256)"]+word(id));
+ check(/^0x0{24}[0-9a-fA-F]{40}$/.test(ownerRaw)&&BigInt(ownerRaw)!==0n,"Invalid owner response");
+ const owner="0x"+ownerRaw.slice(-40);
+ const uri=abiString(await call(C.calls["tokenURI(uint256)"]+word(id)));
+ const prefix="data:application/json;base64,";
+ check(uri.startsWith(prefix),"Unexpected metadata URI");
+ const metadata=JSON.parse(base64(uri.slice(prefix.length)));
+ check(metadata.tokenId===id.toString(),"Metadata tokenId mismatch");
+ check(Array.isArray(metadata.attributes),"Invalid metadata attributes");
+ const entries=metadata.attributes.map(a=>{
+  check(a&&typeof a.trait_type==="string","Invalid metadata trait");
+  return [a.trait_type,a.value];
+ });
+ check(new Set(entries.map(a=>a[0])).size===entries.length,"Duplicate metadata traits");
+ const traits=Object.fromEntries(entries);
+ for(const k of names)check(traits[k]===s[k].toString(),"Metadata mismatch: "+k);
+ const ip="data:image/svg+xml;base64,";
+ check(typeof metadata.image==="string"&&metadata.image.startsWith(ip),"Unexpected image URI");
+ const svg=base64(metadata.image.slice(ip.length));
+ const xml=new DOMParser().parseFromString(svg,"image/svg+xml");
+ check(!xml.querySelector("parsererror")&&xml.documentElement.localName==="svg","Invalid SVG");
+ const tags=new Set(["svg","title","desc","rect","defs","linearGradient","stop","polygon","line","text"]);
+ for(const el of xml.querySelectorAll("*")){
+  check(tags.has(el.localName),"Unexpected SVG element");
+  for(const a of el.attributes){
+   check(!a.localName.toLowerCase().startsWith("on")&&a.localName.toLowerCase()!=="href",
+     "External or executable SVG attribute");
+   if(/url\(/i.test(a.value))
+    check(/^url\(#[A-Za-z0-9_-]+\)$/.test(a.value),"External SVG resource");
+  }
+ }
+ const confirmed=await rpc("eth_getBlockByNumber",[tag,false]);
+ check(confirmed&&confirmed.number===tag&&
+       typeof confirmed.hash==="string"&&
+       confirmed.hash.toLowerCase()===block.hash.toLowerCase()&&
+       confirmed.timestamp===block.timestamp,
+       "Snapshot block changed or became unavailable. Read again.");
+ await chain();guard();
+ $("collection").textContent=collectionText;
+ lastURL=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+ $("art").src=lastURL;$("art").hidden=false;
+ $("title").textContent="EVERLINE #"+id;
+ row("Kind",s.parentId===0n?"Genesis":"Descendant");
+ row("Level",s.level.toString());row("Generation",s.generation.toString());
+ row("Parent",s.parentId===0n?"None":s.parentId.toString());
+ row("Direct offspring",s.offspringMinted+" / "+maxOff);
+ row("Owner",owner);row("Born",date(s.bornAt));
+ const ready=now>=s.cycleStartedAt&&now-s.cycleStartedAt>=interval;
+ row("Annual claim",ready?"Time requirement met; current owner only":
+   "Not ready. Earliest: "+date(s.cycleStartedAt+interval));
+ row("Child on claim",s.offspringMinted>=maxOff||total>=maxTotal?
+   "No: a minting limit is reached; Level may still increase":
+   "Possible while limits remain available");
+ $("message").textContent="Loaded via "+(ctx.source==="public"?PUBLIC_RPC:"MetaMask")+" from Base at block "+BigInt(tag)+" ("+date(now)+"). No transaction sent."+timeWarning;
+ $("report").textContent=
+  "--- EVERLINE SHORT REPORT ---\nRESULT=WEBSITE_READ_OK\nCHAIN_ID="+C.chainId+
+  "\nSOURCE="+ctx.source+"\nRPC="+(ctx.source==="public"?PUBLIC_RPC:"MetaMask")+"\nREAD_BLOCK_HASH="+block.hash+"\nBLOCK_PINNING=EIP1898_CANONICAL"+"\nTOKEN_ID="+id+"\nOWNER="+owner+"\nSALE="+sale+
+  "\nSNAPSHOT_METADATA=EXACT_MATCH\nSVG=LOADED_AS_IMAGE"+
+  "\nCLAIM_TIME_READY="+ready+"\nREAD_BLOCK="+BigInt(tag)+
+  "\nCLOCK_WARNING="+clockWarning+"\nWRITE_METHODS=DISABLED; TRANSACTIONS=0\n--- END SHORT REPORT ---";
+}
+
+async function action(connect=false){
+ if(busy)return;
+ preparationNotice("New token read. Previous draft invalidated.");
+ if(connect)$("source").value="wallet";
+ busy=true;
+ const currentRead=++readEpoch;
+ const ctx={epoch:currentRead,source:$("source").value,controller:new AbortController()};
+ activeRead=ctx;
+ syncOwnerButtons();
+ const deadline=setTimeout(
+  ()=>ctx.controller.abort(new Error("Read deadline exceeded (60 seconds)")),60000);
+ lastStep="input";
+ document.querySelector("main").setAttribute("aria-busy","true");
+ $("connect").disabled=true;$("load").disabled=true;
+ $("message").textContent="Reading selected source…";
+ $("report").textContent="Reading; previous result is not current.";
+ try{await load(false,currentRead,ctx)}
+ catch(e){
+  if(currentRead!==readEpoch)return;
+  clearToken();
+  $("collection").textContent="Read incomplete. No verified snapshot is displayed.";
+  const hint=ctx.source==="public"?
+   " You may select MetaMask as the read source.":"";
+  $("message").textContent="Read stopped: "+String(e.message||e)+hint;
+  $("report").textContent="--- EVERLINE SHORT REPORT ---\nRESULT=READ_STOP"+
+   "\nSOURCE="+ctx.source+"\nSTEP="+lastStep+"\nERROR="+String(e.message||e)+
+   "\nWRITE_METHODS=DISABLED; TRANSACTIONS=0\n--- END SHORT REPORT ---";
+ }finally{
+  clearTimeout(deadline);
+  ctx.controller.abort(new Error("Read finished"));
+  if(activeRead===ctx){
+   activeRead=null;busy=false;
+   syncOwnerButtons();
+   document.querySelector("main").setAttribute("aria-busy","false");
+   $("connect").disabled=false;$("load").disabled=false;
+  }
+ }
+}
+$("source").addEventListener("change",()=>{
+ invalidateRead("Read source changed. Press View token.");
+});
+$("token").addEventListener("input",()=>{
+ invalidateRead("Token ID changed. Press View token.");
+});
+$("connect").onclick=()=>action(true);
+$("load").onclick=()=>action(false);
+$("token").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.isComposing){
+  e.preventDefault();action(false);
+ }
+});
+
+// EVERLINE_OWNER_VIEW_V1
+const TRANSFER_TOPIC="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const BALANCE_SELECTOR="0x70a08231";
+let ownerSession=null;
+const OWNER_ENUMERATE_LIMIT=250n,OWNER_ENUMERATE_READS=130;
+class OwnerBudget extends Error {}
+const quantity=value=>typeof value==="string"&&/^0x[0-9a-fA-F]+$/.test(value);
+const hash32=value=>typeof value==="string"&&/^0x[0-9a-fA-F]{64}$/.test(value);
+function ownerComplete(s){
+ return !!s&&BigInt(s.found.size)===s.balance;
+}
+function syncOwnerButtons(){
+ window.dispatchEvent(new Event("everline:read-busy"));
+ $("owner-search").disabled=busy;
+ $("owner-continue").disabled=busy||!ownerSession||ownerComplete(ownerSession);
+ $("owner-continue").hidden=!ownerSession||ownerComplete(ownerSession);
+}
+function clearOwnerSnapshot(message){
+ ownerSession=null;
+ $("owner-list").replaceChildren();
+ $("owner-message").textContent=message||"Enter an address to start.";
+ $("owner-report").textContent="No current owner snapshot. Transactions: 0.";
+ syncOwnerButtons();
+}
+function ownerUint(raw,label){
+ check(typeof raw==="string"&&/^0x[0-9a-fA-F]{64}$/.test(raw),
+       "Invalid uint256 response: "+label);
+ return BigInt(raw);
+}
+function ownerBlock(block,tag){
+ check(block&&quantity(block.number)&&quantity(block.timestamp)&&hash32(block.hash),
+       "Invalid owner snapshot block");
+ if(tag!=="latest")check(BigInt(block.number)===BigInt(tag),"Wrong block returned");
+ return block;
+}
+async function ownerChain(request){
+ const chain=await request("eth_chainId",[]);
+ check(quantity(chain)&&BigInt(chain)===BigInt(C.chainId),
+       "Owner search requires "+window.EVERLINE_CONFIG.network+" ("+C.chainId+")");
+}
+async function ownerAnchor(s,request){
+ const b=ownerBlock(await request("eth_getBlockByNumber",[s.block.number,false]),s.block.number);
+ check(b.hash.toLowerCase()===s.block.hash.toLowerCase()&&
+       BigInt(b.timestamp)===BigInt(s.block.timestamp),
+       "Owner snapshot changed or is no longer canonical. Start a new search.");
+ await ownerChain(request);
+}
+function renderOwner(s){
+ const complete=ownerComplete(s);
+ const warning=Math.abs(Date.now()/1000-Number(BigInt(s.block.timestamp)))>=300;
+ $("owner-list").replaceChildren();
+ if(complete){
+  const ids=[...s.found].sort((a,b)=>BigInt(a)<BigInt(b)?-1:BigInt(a)>BigInt(b)?1:0);
+  for(const id of ids){
+   const button=document.createElement("button");
+   button.textContent="View #"+id;
+   button.type="button";
+   button.addEventListener("click",()=>{
+    if(busy)return;
+    $("token").value=id;
+    action(false);
+   });
+   $("owner-list").append(button);
+  }
+ }
+ const source=s.source==="public"?PUBLIC_RPC:"MetaMask";
+ $("owner-message").textContent=
+  (complete?(s.balance===0n?"No NFTs owned at this snapshot.":"Complete owner list."):
+   "Search incomplete; no token list is presented as complete. Press Continue same snapshot.")+
+  " Address: "+s.address+". Verified owners: "+s.found.size+" / "+s.balance+
+  ". Source: "+source+". Block: "+BigInt(s.block.number)+
+  " ("+date(BigInt(s.block.timestamp))+")."+
+  (warning?" WARNING: snapshot time differs from the device clock by at least five minutes.":"");
+ $("owner-report").textContent=
+  "--- EVERLINE SHORT REPORT ---\nRESULT="+
+  (complete?"OWNER_LIST_COMPLETE":"OWNER_SEARCH_PARTIAL")+
+  "\nSOURCE="+s.source+"\nOWNER_ADDRESS="+s.address+
+  "\nCHAIN_ID="+C.chainId+"\nOWNER_BALANCE_AT_BLOCK="+s.balance+
+  "\nVERIFIED_OWNER_COUNT="+s.found.size+
+  "\nTOKEN_HINT="+(s.hint||"NONE")+
+  "\nSEARCH_STRATEGY="+(s.strategy||"VERIFIED_HINT_THEN_TRANSFER")+
+  "\nTOTAL_MINTED_AT_BLOCK="+(s.minted??"NOT_READ")+
+  "\nCANDIDATE=owner-hint-20261101T094926631839Z"+
+  "\nREAD_BLOCK="+BigInt(s.block.number)+
+  "\nREAD_BLOCK_HASH="+s.block.hash+
+  "\nBLOCK_PINNING=EIP1898_CANONICAL"+
+  "\nSCAN_NEXT_BLOCK="+s.cursor+
+  "\nPENDING_CANDIDATES="+s.pending.length+
+  "\nCLOCK_WARNING="+warning+
+  "\nWRITE_METHODS=DISABLED; TRANSACTIONS=0\n--- END SHORT REPORT ---";
+}
+async function ownerSlice(s,ctx,request){
+ let used=0,ranges=0;
+ const read=async(method,params)=>{
+  if(used>=(s.readLimit||48))throw new OwnerBudget("Read portion limit");
+  used++;
+  return request(method,params);
+ };
+ const pinned=data=>read("eth_call",[
+  {to:C.collection,data},
+  {blockHash:s.block.hash,requireCanonical:true}
+ ]);
+ while(!ownerComplete(s)){
+  guardContext(ctx);
+  try{
+   if(s.pending.length){
+    const id=s.pending[0];
+    const raw=await pinned(C.calls["ownerOf(uint256)"]+word(BigInt(id)));
+    check(typeof raw==="string"&&/^0x0{24}[0-9a-fA-F]{40}$/.test(raw)&&BigInt(raw)!==0n,
+          "Invalid ownerOf response during owner search");
+    if(("0x"+raw.slice(-40)).toLowerCase()===s.address)s.found.add(id);
+    s.checked.add(id);
+    s.pending.shift();
+    check(BigInt(s.found.size)<=s.balance,"Owner count exceeds balanceOf");
+    continue;
+   }
+   if(s.cursor<0n)
+    throw new Error("History exhausted but owner count differs from balanceOf. No complete list.");
+   if(ranges>=8)break;
+
+   const to=s.cursor;
+   const from=to>=s.span-1n?to-s.span+1n:0n;
+   let logs;
+   try{
+    logs=await read("eth_getLogs",[{
+     address:C.collection,
+     fromBlock:"0x"+from.toString(16),
+     toBlock:"0x"+to.toString(16),
+     topics:[TRANSFER_TOPIC,null,s.addressTopic]
+    }]);
+   }catch(e){
+    guardContext(ctx);
+    if(e instanceof OwnerBudget)throw e;
+    if(s.span===1n)throw new Error("Transfer history unavailable: "+String(e.message||e));
+    s.span=s.span/4n||1n;
+    continue;
+   }
+   check(Array.isArray(logs),"Invalid Transfer log response");
+   if(logs.length>1500){
+    check(s.span>1n,"Too many logs in a single block; local search limit reached");
+    s.span=s.span/4n||1n;
+    continue;
+   }
+   const candidates=new Set();
+   for(const item of logs){
+    check(item&&typeof item.address==="string"&&
+          item.address.toLowerCase()===C.collection.toLowerCase()&&
+          item.removed===false&&item.data==="0x"&&
+          quantity(item.blockNumber)&&BigInt(item.blockNumber)>=from&&
+          BigInt(item.blockNumber)<=to&&hash32(item.blockHash)&&
+          hash32(item.transactionHash)&&quantity(item.logIndex)&&
+          Array.isArray(item.topics)&&item.topics.length===4,
+          "Invalid Transfer log");
+    const t=item.topics;
+    check(t.every(hash32)&&t[0].toLowerCase()===TRANSFER_TOPIC&&
+          /^0x0{24}[0-9a-fA-F]{40}$/.test(t[1])&&
+          t[2].toLowerCase()===s.addressTopic&&BigInt(t[3])>0n,
+          "Transfer log does not match the requested owner");
+    const id=BigInt(t[3]).toString();
+    if(!s.checked.has(id))candidates.add(id);
+   }
+   check(s.checked.size+candidates.size<=10000,
+         "Candidate limit reached (10,000). No complete list is claimed.");
+   const oldest=ownerBlock(
+    await read("eth_getBlockByNumber",["0x"+from.toString(16),false]),
+    "0x"+from.toString(16));
+   // All EVERLINE minting starts at or after saleStart.
+   // This boundary is an optimization; completeness still requires balance equality.
+   s.cursor=from===0n||BigInt(oldest.timestamp)<s.saleStart?-1n:from-1n;
+   s.pending=[...candidates];
+   ranges++;
+  }catch(e){
+   if(e instanceof OwnerBudget)break;
+   throw e;
+  }
+ }
+}
+async function ownerAction(resume=false){
+ if(busy)return;
+ preparationNotice("New owner read. Previous draft invalidated.");
+ if(!resume)invalidateRead("Starting a new owner search.");
+ const currentRead=++readEpoch;
+ const ctx={epoch:currentRead,source:$("source").value,controller:new AbortController()};
+ activeRead=ctx;busy=true;
+ syncOwnerButtons();
+ $("connect").disabled=true;$("load").disabled=true;
+ document.querySelector("main").setAttribute("aria-busy","true");
+ $("owner-list").replaceChildren();
+ $("owner-message").textContent="Reading ownership and Transfer history…";
+ $("owner-report").textContent="Reading; previous owner result is not current.";
+ clearToken();
+ $("collection").textContent="Open a token after the owner search to read collection and token details.";
+ $("report").textContent="Token view cleared. Owner search uses its own report.";
+ const deadline=setTimeout(
+  ()=>ctx.controller.abort(new Error("Owner search portion timed out (90 seconds)")),90000);
+ const request=(method,params=[])=>networkRPC(method,params,ctx);
+ try{
+  const address=$("owner-address").value.trim().toLowerCase();
+  check(/^0x[0-9a-f]{40}$/.test(address)&&BigInt(address)!==0n,
+        "Enter a non-zero 0x owner address (40 hexadecimal digits)");
+  await ownerChain(request);
+  let s=ownerSession;
+  if(resume){
+   check(s&&s.address===address&&s.source===ctx.source,"Owner search changed; start again");
+   await ownerAnchor(s,request);
+  }else{
+   const block=ownerBlock(await request("eth_getBlockByNumber",["latest",false]),"latest");
+   const ref={blockHash:block.hash,requireCanonical:true};
+   const addressTopic="0x"+address.slice(2).padStart(64,"0");
+   const balance=ownerUint(await request("eth_call",[
+    {to:C.collection,data:BALANCE_SELECTOR+addressTopic.slice(2)},ref]),"balanceOf");
+   check(balance<=500n,"This local viewer supports at most 500 owned NFTs per address");
+   let saleStart=0n;
+   if(balance>0n){
+    saleStart=ownerUint(await request("eth_call",[
+     {to:C.collection,data:C.calls["saleStart()"]},ref]),"saleStart");
+    check(BigInt(block.timestamp)>=saleStart,"Non-zero balance before sale start");
+   }
+   let hints=[],minted=0n;
+   const hint=$("token").value.trim();
+   if(balance>0n){
+    minted=ownerUint(await request("eth_call",[
+     {to:C.collection,data:C.calls["totalMinted()"]},ref]),"totalMinted");
+    check(minted<=1000000n&&balance<=minted,"Inconsistent owner search supply");
+    if(/^[1-9][0-9]{0,77}$/.test(hint)&&BigInt(hint)<(1n<<256n)&&BigInt(hint)<=minted)hints=[hint];
+   }
+   // Token IDs are allocated contiguously as totalMinted+1 and never burned.
+   // For a small supply every minted ID is checked with ownerOf at the same pinned block.
+   // Completeness still requires the verified count to equal balanceOf.
+   const enumerate=balance>0n&&minted<=OWNER_ENUMERATE_LIMIT;
+   const pending=enumerate?[...hints]:hints;
+   if(enumerate)for(let i=1n;i<=minted;i++)if(!hints.includes(i.toString()))pending.push(i.toString());
+   s={address,addressTopic,source:ctx.source,block,balance,saleStart,
+      cursor:enumerate?-1n:BigInt(block.number),span:10000n,pending,hint:hints[0]||null,
+      strategy:enumerate?"PINNED_OWNEROF_ALL_MINTED":"VERIFIED_HINT_THEN_TRANSFER",
+      readLimit:enumerate?OWNER_ENUMERATE_READS:48,minted,checked:new Set(),found:new Set()};
+  }
+  await ownerSlice(s,ctx,request);
+  await ownerAnchor(s,request);
+  guardContext(ctx);
+  ownerSession=s;
+  renderOwner(s);
+ }catch(e){
+  if(currentRead!==readEpoch)return;
+  ownerSession=null;
+  $("owner-list").replaceChildren();
+  $("owner-message").textContent="Owner search stopped: "+String(e.message||e)+
+   (ctx.source==="public"?" You may select MetaMask explicitly and start a new search.":"");
+  $("owner-report").textContent=
+   "--- EVERLINE SHORT REPORT ---\nRESULT=OWNER_SEARCH_STOP"+
+   "\nSOURCE="+ctx.source+"\nERROR="+String(e.message||e)+
+   "\nTRANSACTIONS=0\n--- END SHORT REPORT ---";
+ }finally{
+  clearTimeout(deadline);
+  ctx.controller.abort(new Error("Owner read finished"));
+  if(activeRead===ctx){
+   activeRead=null;busy=false;
+   $("connect").disabled=false;$("load").disabled=false;
+   document.querySelector("main").setAttribute("aria-busy","false");
+   syncOwnerButtons();
+  }
+ }
+}
+$("owner-search").onclick=()=>ownerAction(false);
+$("owner-continue").onclick=()=>ownerAction(true);
+$("owner-address").addEventListener("input",()=>{
+ invalidateRead("Owner address changed. Start a new search.");
+});
+$("owner-address").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.isComposing){e.preventDefault();ownerAction(false)}
+});
+syncOwnerButtons();
+
+
+// EVERLINE_CANONICAL_PREPARATION_BRIDGE_V1 — uses the original RPC/epoch/abort/lock.
+function preparationNotice(message){
+ window.dispatchEvent(new CustomEvent("everline:preparation-invalidated",{detail:message}));
+}
+function cancelPreparationRead(message){
+ if(activeRead?.kind==="preparation"){
+  readEpoch++;
+  activeRead.controller.abort(new Error(message));
+ }
+ preparationNotice(message);
+}
+window.EVERLINE_PREPARATION_READ=Object.freeze({
+
+ probe(method,params,signal){
+  if(method==="eth_getTransactionCount"||method==="eth_call"){
+   check(Array.isArray(params)&&params.length===2&&
+    params[1]?.requireCanonical===true&&
+    /^0x[0-9a-fA-F]{64}$/.test(params[1]?.blockHash||""),
+    "Fee reads require canonical block hash");
+   if(method==="eth_getTransactionCount")
+    check(/^0x[0-9a-fA-F]{40}$/.test(params[0]),"Invalid nonce address");
+   else
+    check(params[0]?.to==="0x420000000000000000000000000000000000000f"&&
+     Object.keys(params[0]).sort().join(",")==="data,to"&&
+     /^0x(?:49948e0e[0-9a-fA-F]+|275aedd2[0-9a-fA-F]{64})$/.test(params[0].data)&&
+     params[0].data.length<=10000,"Only diagnostic fee oracle calls allowed");
+  }
+  check(new Set(["eth_chainId","eth_requestAccounts","eth_accounts",
+   "eth_getCode","eth_getBalance","eth_estimateGas","eth_gasPrice",
+   "eth_getBlockByNumber","eth_getTransactionCount","eth_call"]).has(method),"Wallet probe method forbidden");
+  check($("source").value==="wallet","Choose MetaMask explicitly");
+  return limited(async child=>{
+   check(!child.aborted,"Wallet probe cancelled");
+   const p=await wallet();
+   check(!child.aborted&&$("source").value==="wallet","Wallet context changed");
+   return p.request({method,params});
+  },signal,method==="eth_requestAccounts"?60000:12000);
+ },
+
+ isBusy:()=>busy,
+ source:()=>$('source').value,
+ invalidate:cancelPreparationRead,
+ begin(){
+  check(!busy,"Another read is still running");
+  const ctx={epoch:++readEpoch,source:$("source").value,
+             controller:new AbortController(),kind:"preparation"};
+  check(ctx.source==="public"||ctx.source==="wallet","Unknown source");
+  activeRead=ctx;busy=true;
+  $("load").disabled=true;$("connect").disabled=true;
+  document.querySelector("main").setAttribute("aria-busy","true");
+  syncOwnerButtons();
+  return ctx;
+ },
+ guard(ctx){
+  guardContext(ctx);
+  check(ctx.source===$("source").value,"Read source changed");
+ },
+ request:(ctx,method,params)=>networkRPC(method,params,ctx),
+ end(ctx){
+  ctx.controller.abort(new Error("Preparation read finished"));
+  if(activeRead===ctx){
+   activeRead=null;busy=false;
+   $("load").disabled=false;$("connect").disabled=false;
+   document.querySelector("main").setAttribute("aria-busy","false");
+   syncOwnerButtons();
+  }
+ }
+});
+
+</script>
+</body>
+</html>
